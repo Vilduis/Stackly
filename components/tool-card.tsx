@@ -19,7 +19,6 @@ export function ToolCard({
   tool: Tool
   showCategory?: boolean
   titleAs?: "h2" | "h3"
-  /** Si se pasa, la tarjeta muestra la casilla "Comparar". */
   comparing?: boolean
   onCompare?: () => void
 }) {

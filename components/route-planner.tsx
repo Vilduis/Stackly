@@ -86,7 +86,6 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-6">
-      {/* Proyectos en acordeón: el elegido se despliega con su descripción. */}
       <fieldset className="grid content-start gap-2">
         <legend className="sr-only">Tipo de proyecto</legend>
         {ROUTE_PRESETS.map((item) => {
@@ -166,7 +165,6 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
           />
         </div>
 
-        {/* Piezas unidas por una línea guía, como las capas del hero. */}
         <ol
           key={presetId}
           className="relative mt-6 grid gap-1 before:absolute before:top-6 before:bottom-6 before:left-[1.375rem] before:w-px before:bg-gradient-to-b before:from-input before:via-input before:to-transparent"
@@ -269,7 +267,6 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
           })}
         </ol>
 
-        {/* Resumen en celdas: precio y nivel. */}
         <div className="mt-6 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl border border-border bg-background/40 p-4">
             <p className="text-xs text-muted-foreground">Precio</p>

@@ -5,7 +5,6 @@ import { Check, Copy } from "lucide-react"
 import { useCopy } from "@/hooks/use-copy"
 import { cn } from "@/lib/utils"
 
-/** Botón de copiar con confirmación visible y anunciada a lectores de pantalla. */
 export function CopyButton({
   text,
   label,

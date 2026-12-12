@@ -33,7 +33,6 @@ const fonts = Promise.all([
   },
 ])
 
-/** Logotipo: el icono "layers" de Lucide en lima, igual que en la cabecera del sitio. */
 function StackGlyph() {
   return (
     <svg

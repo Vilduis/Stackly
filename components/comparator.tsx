@@ -28,7 +28,6 @@ type Row = {
   render: (tool: Tool) => React.ReactNode
 }
 
-/** Qué relación hay entre las dos: el dato que más ayuda a decidir. */
 function relationOf(a: Tool, b: Tool) {
   if (a.slug === b.slug) {
     return {
@@ -182,7 +181,6 @@ export function Comparator({
         </p>
       </div>
 
-      {/* Escritorio: tabla con la cabecera fija bajo la barra del sitio. */}
       <table className="mt-12 hidden w-full table-fixed border-separate border-spacing-0 text-left md:table">
         <caption className="sr-only">
           Comparación entre {a.name} y {b.name}
@@ -239,7 +237,6 @@ export function Comparator({
         </tbody>
       </table>
 
-      {/* Móvil: una sección por criterio, cada herramienta con su nombre. */}
       <dl className="mt-10 md:hidden">
         {rows.map((row) => (
           <div key={row.label} className="border-t border-border py-5">

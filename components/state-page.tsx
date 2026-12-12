@@ -1,6 +1,5 @@
 import { PageHeader } from "@/components/page-header"
 
-/** Plantilla compartida de 404 y error: título, explicación y salidas. */
 export function StatePage({
   code,
   title,

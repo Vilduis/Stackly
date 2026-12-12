@@ -9,7 +9,6 @@ export type Filters = {
   pricing: Pricing | "todos"
 }
 
-/** Estado completo del catálogo: lo que se comparte en la URL. */
 export type CatalogState = Filters & {
   page: number
   compare: string[]
@@ -93,7 +92,6 @@ export function readCatalogState(
   }
 }
 
-/** Escribe el estado como URL: la categoría en la ruta, el resto en la query. */
 export function catalogUrl(state: Partial<CatalogState>): string {
   const params = new URLSearchParams()
   const query = state.query?.trim()

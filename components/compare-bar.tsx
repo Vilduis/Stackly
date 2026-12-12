@@ -5,7 +5,6 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { compareHref } from "@/lib/links"
 import type { Tool } from "@/lib/types"
 
-/** Barra flotante con las herramientas marcadas para comparar. */
 export function CompareBar({
   selected,
   onClear,

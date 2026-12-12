@@ -60,7 +60,6 @@ function readLocation(): CatalogState {
   )
 }
 
-/** Catálogo completo: menú de categorías, buscador, filtros, resultados y comparar. */
 export function Catalog({
   tools,
   initial,

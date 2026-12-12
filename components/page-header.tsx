@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils"
 
 type Back = { href: string; label: string }
 
-/** Cabecera común de las páginas interiores: volver, título, entradilla y extras. */
 export function PageHeader({
   back,
   title,
@@ -53,7 +52,6 @@ function BackLink({ href, label }: Back) {
   )
 }
 
-/** Título de sección con entradilla opcional; más aire arriba que abajo. */
 export function SectionHeading({
   id,
   title,
@@ -67,7 +65,6 @@ export function SectionHeading({
   description?: React.ReactNode
   as?: "h2" | "h3"
   className?: string
-  /** Acción opcional (p. ej. "Ver todo"), alineada al final del encabezado. */
   children?: React.ReactNode
 }) {
   return (

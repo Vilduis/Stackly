@@ -19,5 +19,3 @@ export const LEVEL_STEPS: Record<Level, number> = {
 }
 
 export const PRICINGS: Pricing[] = ["gratis", "freemium", "pago"]
-
-export const LEVELS: Level[] = ["principiante", "intermedio", "avanzado"]

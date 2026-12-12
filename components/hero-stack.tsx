@@ -18,7 +18,6 @@ const LAYERS = [
   { category: "deploy", slugs: ["vercel", "netlify", "cloudflare-workers"] },
 ]
 
-/** Vista explotada del stack: capas isométricas con una línea guía hacia su categoría. */
 export function HeroStack({
   tools,
   counts,

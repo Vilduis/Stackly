@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation"
 import { NAV_LINKS } from "@/lib/links"
 import { cn } from "@/lib/utils"
 
-/** Enlaces principales con aria-current en la página activa. */
 export function NavLinks({
   className,
   linkClassName,

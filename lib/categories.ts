@@ -57,7 +57,6 @@ export function getCategory(slug: string): Category | null {
   return CATEGORIES.find((category) => category.slug === slug) ?? null
 }
 
-/** Orden del menú del catálogo: las categorías agrupadas por para qué sirven. */
 export const CATEGORY_GROUPS: { label: string; slugs: CategorySlug[] }[] = [
   { label: "Construir", slugs: ["frontend", "backend", "bases-de-datos"] },
   {
