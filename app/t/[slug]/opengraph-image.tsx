@@ -1,13 +1,6 @@
 import { getCategory } from "@/lib/categories"
-import {
-  OG_CONTENT_TYPE,
-  OG_FALLBACK_TONE,
-  OG_SIZE,
-  ogImage,
-  ToneDot,
-  toneBar,
-} from "@/lib/og"
-import { toneHex } from "@/lib/tones"
+import { LEVEL_LABELS, PRICING_LABELS } from "@/lib/labels"
+import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og"
 import { getTool, getTools } from "@/lib/tools"
 
 export const alt = "Ficha de herramienta en Stackly"
@@ -28,17 +21,13 @@ export default async function Image({
   const { slug } = await params
   const tool = await getTool(slug)
   const category = tool ? getCategory(tool.category) : null
-  const tone = tool ? toneHex(tool.category) : OG_FALLBACK_TONE
 
   return ogImage({
-    eyebrow: category?.name ?? "Stackly",
-    eyebrowColor: tone,
+    label: category?.name ?? "Herramienta",
     title: tool?.name ?? "Stackly",
-    titleFont: "sans",
-    titleSize: 84,
     subtitle: tool?.tagline ?? "Catálogo de herramientas para crear tu web",
-    footer: "Stackly",
-    marker: <ToneDot tone={tone} />,
-    bar: toneBar(tone),
+    footer: tool
+      ? `${PRICING_LABELS[tool.pricing]} · nivel ${LEVEL_LABELS[tool.level].toLowerCase()}`
+      : "Stackly",
   })
 }

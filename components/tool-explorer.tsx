@@ -3,7 +3,6 @@
 import { useMemo, useRef } from "react"
 import { Search, X } from "lucide-react"
 
-import { trackSpotlight } from "@/components/spotlight"
 import { ToolCard } from "@/components/tool-card"
 import { Button } from "@/components/ui/button"
 import { Chip } from "@/components/ui/chip"
@@ -123,7 +122,7 @@ export function ToolExplorer({
         <div className="relative flex-1">
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -131,7 +130,7 @@ export function ToolExplorer({
             onChange={(event) => update({ query: event.target.value })}
             placeholder="Buscar por nombre o tecnología…"
             aria-label="Buscar herramientas"
-            className="pl-8 max-sm:h-11"
+            className="pl-10"
           />
         </div>
 
@@ -140,7 +139,7 @@ export function ToolExplorer({
           items={CATEGORY_ITEMS}
           value={filters.category}
           onChange={(category) => update({ category })}
-          className="w-full max-sm:h-11 sm:w-52"
+          className="h-11! w-full rounded-lg sm:w-52"
         />
 
         <FilterSelect
@@ -148,7 +147,7 @@ export function ToolExplorer({
           items={LEVEL_ITEMS}
           value={filters.level}
           onChange={(level) => update({ level })}
-          className="w-full max-sm:h-11 sm:w-44"
+          className="h-11! w-full rounded-lg sm:w-44"
         />
 
         <FilterSelect
@@ -156,7 +155,7 @@ export function ToolExplorer({
           items={PRICING_ITEMS}
           value={filters.pricing}
           onChange={(pricing) => update({ pricing })}
-          className="w-full max-sm:h-11 sm:w-44"
+          className="h-11! w-full rounded-lg sm:w-44"
         />
       </div>
 
@@ -182,7 +181,7 @@ export function ToolExplorer({
         <p
           role="status"
           aria-live="polite"
-          className="text-xs text-muted-foreground tabular-nums"
+          className="font-mono text-xs text-muted-foreground tabular-nums"
         >
           {countLabel(results.length, "herramienta")}
           {pageCount > 1 ? ` · página ${current} de ${pageCount}` : null}
@@ -216,8 +215,7 @@ export function ToolExplorer({
           ref={resultsRef}
           tabIndex={-1}
           aria-label="Resultados"
-          onPointerMove={trackSpotlight}
-          className="mt-4 grid scroll-mt-20 gap-4 outline-none sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-4 grid scroll-mt-24 gap-3 outline-none sm:grid-cols-2 lg:grid-cols-3 lg:gap-4"
         >
           {visible.map((tool) => (
             <ToolCard key={tool.slug} tool={tool} showCategory titleAs="h2" />

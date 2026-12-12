@@ -1,14 +1,6 @@
 import { CATEGORIES, getCategory } from "@/lib/categories"
 import { countLabel } from "@/lib/format"
-import {
-  OG_CONTENT_TYPE,
-  OG_FALLBACK_TONE,
-  OG_SIZE,
-  ogImage,
-  ToneDot,
-  toneBar,
-} from "@/lib/og"
-import { toneHex } from "@/lib/tones"
+import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og"
 import { getToolsByCategory } from "@/lib/tools"
 
 export const alt = "Categoría de herramientas en Stackly"
@@ -27,15 +19,12 @@ export default async function Image({
   const { slug } = await params
   const category = getCategory(slug)
   const tools = category ? await getToolsByCategory(category.slug) : []
-  const tone = category ? toneHex(category.slug) : OG_FALLBACK_TONE
 
   return ogImage({
-    eyebrow: "Stackly",
+    label: "Categoría",
     title: category?.name ?? "Categorías",
     subtitle:
       category?.description ?? "Catálogo de herramientas para crear tu web",
-    footer: countLabel(tools.length, "herramienta"),
-    marker: <ToneDot tone={tone} />,
-    bar: toneBar(tone),
+    footer: `${countLabel(tools.length, "herramienta")} · de principiante a avanzado`,
   })
 }

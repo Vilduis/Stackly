@@ -1,27 +1,23 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
+import { Geist, Host_Grotesk, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
-import { Aurora } from "@/components/aurora"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
-import { ThemeProvider } from "@/components/theme-provider"
 import { SITE_NAME } from "@/lib/metadata"
 import { SITE_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const fontSans = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
+const fontHeading = Host_Grotesk({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-heading",
 })
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-heading",
+const fontMono = JetBrains_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-mono",
 })
 
 const TITLE = "Stackly — Catálogo de herramientas para crear tu web"
@@ -51,10 +47,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f3f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#120a1c" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#120716",
 }
 
 export default function RootLayout({
@@ -67,23 +61,20 @@ export default function RootLayout({
       lang="es"
       suppressHydrationWarning
       className={cn(
-        "antialiased",
-        fontMono.variable,
+        "dark antialiased",
         fontSans.variable,
-        instrumentSerif.variable
+        fontHeading.variable,
+        fontMono.variable
       )}
     >
       <body>
-        <ThemeProvider>
-          <div className="relative flex min-h-svh flex-col">
-            <Aurora />
-            <SiteHeader />
-            <div id="contenido" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </div>
-            <SiteFooter />
+        <div className="flex min-h-svh flex-col">
+          <SiteHeader />
+          <div id="contenido" tabIndex={-1} className="flex-1 outline-none">
+            {children}
           </div>
-        </ThemeProvider>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   )

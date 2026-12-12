@@ -1,5 +1,4 @@
 import { getLogo } from "@/lib/logos"
-import { toneStyle } from "@/lib/tones"
 import type { Tool } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -7,7 +6,7 @@ export function ToolMark({
   tool,
   className,
 }: {
-  tool: Pick<Tool, "slug" | "name" | "category">
+  tool: Pick<Tool, "slug" | "name">
   className?: string
 }) {
   const logo = getLogo(tool.slug)
@@ -19,47 +18,27 @@ export function ToolMark({
 
   const scale = logo && logo.ratio > 1.4 ? "w-[76%]" : "size-[62%]"
   const gradientId = logo?.gradient ? `logo-${tool.slug}` : null
-
-  let paint: React.CSSProperties | undefined
-
-  if (gradientId) {
-    paint = {
-      "--logo-fill": `url(#${gradientId})`,
-      "--logo-fill-dark": `url(#${gradientId})`,
-    } as React.CSSProperties
-  } else if (logo?.fondo) {
-    paint = {
-      "--logo-fill": "#fff",
-      "--logo-fill-dark": "#fff",
-    } as React.CSSProperties
-  } else if (logo?.light) {
-    paint = {
-      "--logo-fill": logo.light,
-      "--logo-fill-dark": logo.dark,
-    } as React.CSSProperties
-  }
+  const fill = gradientId
+    ? `url(#${gradientId})`
+    : logo?.fondo
+      ? "#fff"
+      : (logo?.dark ?? "currentColor")
 
   return (
     <span
       aria-hidden
-      style={
-        logo
-          ? logo.fondo
-            ? { backgroundColor: logo.fondo }
-            : undefined
-          : toneStyle(tool.category)
-      }
+      style={logo?.fondo ? { backgroundColor: logo.fondo } : undefined}
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-base font-medium",
-        logo ? "text-muted-foreground" : "text-tone",
+        "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted font-heading text-base font-bold ring-1 ring-border",
+        logo ? "text-foreground/80" : "text-lime",
         className
       )}
     >
       {logo ? (
         <svg
           viewBox={logo.viewBox}
-          className={cn("tool-mark-logo", scale)}
-          style={paint}
+          className={scale}
+          fill={fill}
           role="presentation"
         >
           {logo.gradient && gradientId ? (

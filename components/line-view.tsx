@@ -4,17 +4,13 @@ import Link from "next/link"
 import { useState } from "react"
 import { ArrowRight, Columns2, X } from "lucide-react"
 
-import { trackSpotlight } from "@/components/spotlight"
-import { ToolCard } from "@/components/tool-card"
+import { ToolRow } from "@/components/tool-row"
 import { buttonVariants } from "@/components/ui/button"
 import { Chip } from "@/components/ui/chip"
 import { countLabel } from "@/lib/format"
-import { LEVEL_LABELS, PRICING_LABELS } from "@/lib/labels"
-import type { Level, Pricing, Tool } from "@/lib/types"
-
-const LEVELS: Level[] = ["principiante", "intermedio", "avanzado"]
-
-const PRICINGS: Pricing[] = ["gratis", "freemium", "pago"]
+import { LEVEL_LABELS, LEVELS, PRICING_LABELS, PRICINGS } from "@/lib/labels"
+import { compareHref } from "@/lib/links"
+import type { Pricing, Tool } from "@/lib/types"
 
 export function LineView({ tools }: { tools: Tool[] }) {
   const [pricing, setPricing] = useState<Pricing | null>(null)
@@ -68,7 +64,7 @@ export function LineView({ tools }: { tools: Tool[] }) {
         <p
           role="status"
           aria-live="polite"
-          className="text-xs text-muted-foreground tabular-nums"
+          className="font-mono text-xs text-muted-foreground tabular-nums"
         >
           {countLabel(visible.length, "herramienta")} · de principiante a
           avanzado
@@ -87,40 +83,37 @@ export function LineView({ tools }: { tools: Tool[] }) {
           </button>
         </p>
       ) : (
-        <div className="mt-10 space-y-12">
+        <div className="mt-12 space-y-16">
           {groups.map((group) => (
             <section key={group.level} aria-labelledby={`nivel-${group.level}`}>
               <div className="flex items-baseline gap-3">
                 <h2
                   id={`nivel-${group.level}`}
-                  className="font-heading text-subsection"
+                  className="font-heading text-subsection font-bold"
                 >
                   {LEVEL_LABELS[group.level]}
                 </h2>
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   {countLabel(group.tools.length, "herramienta")}
                 </span>
               </div>
-              <div
-                onPointerMove={trackSpotlight}
-                className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-              >
+              <ol className="surface mt-6 divide-y divide-border overflow-hidden">
                 {group.tools.map((tool) => (
-                  <ToolCard
+                  <ToolRow
                     key={tool.slug}
                     tool={tool}
                     comparing={compare.includes(tool.slug)}
                     onCompare={() => toggleCompare(tool.slug)}
                   />
                 ))}
-              </div>
+              </ol>
             </section>
           ))}
         </div>
       )}
 
       {selected.length > 0 ? (
-        <div className="sticky bottom-4 z-40 mt-10 flex flex-wrap items-center gap-3 rounded-xl bg-popover/90 px-4 py-3 shadow-lg ring-1 ring-foreground/10 backdrop-blur-md">
+        <div className="sticky bottom-4 z-40 mt-10 flex flex-wrap items-center gap-3 rounded-2xl border border-input bg-popover/95 px-4 py-3 shadow-[0_16px_40px_-12px_oklch(0.05_0.03_310/80%)] backdrop-blur-md">
           <Columns2
             aria-hidden
             className="size-4 shrink-0 text-muted-foreground"
@@ -156,7 +149,7 @@ export function LineView({ tools }: { tools: Tool[] }) {
           </button>
           {selected.length === 2 ? (
             <Link
-              href={`/comparar?a=${selected[0].slug}&b=${selected[1].slug}`}
+              href={compareHref(selected[0].slug, selected[1].slug)}
               className={buttonVariants({
                 size: "sm",
                 className: "max-sm:h-10",

@@ -1,139 +1,192 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 
-import { CategoryIcon } from "@/components/category-icon"
+import { HeroStack } from "@/components/hero-stack"
 import { HomeSearch } from "@/components/home-search"
+import { SectionHeading } from "@/components/page-header"
+import { ReasonList } from "@/components/reason-list"
 import { RoutePlanner } from "@/components/route-planner"
 import { SearchSuggestions } from "@/components/search-suggestions"
-import { Spotlight } from "@/components/spotlight"
-import { ToneEdge } from "@/components/tone-edge"
-import { ToolMark } from "@/components/tool-mark"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { CATEGORIES } from "@/lib/categories"
+import { countLabel } from "@/lib/format"
+import { categoryHref, compareHref, toolHref } from "@/lib/links"
+import { buildQuickSearchItems } from "@/lib/quick-search"
 import { toPlannerTool } from "@/lib/routes"
-import { countToolsByCategory, getTools } from "@/lib/tools"
-import { toneStyle } from "@/lib/tones"
+import { countToolsByCategory, getTool, getTools } from "@/lib/tools"
 import type { Tool } from "@/lib/types"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 }
 
-const PREVIEW = 4
+/** Ancho de cada categoría en la rejilla de 12 columnas: filas de 3, 4 y 2. */
+const CATEGORY_SPANS = [
+  "lg:col-span-5",
+  "lg:col-span-4",
+  "lg:col-span-3",
+  "lg:col-span-3",
+  "lg:col-span-3",
+  "lg:col-span-3",
+  "lg:col-span-3",
+  "lg:col-span-6",
+  "lg:col-span-6",
+]
+
+const EXAMPLE_TOOL = "supabase"
 
 export default async function HomePage() {
-  const [counts, tools] = await Promise.all([
+  const [counts, tools, example] = await Promise.all([
     countToolsByCategory(),
     getTools(),
+    getTool(EXAMPLE_TOOL),
   ])
 
-  const preview = new Map<string, Tool[]>()
-
-  for (const tool of tools) {
-    const shown = preview.get(tool.category) ?? []
-
-    if (shown.length < PREVIEW) {
-      preview.set(tool.category, [...shown, tool])
-    }
-  }
+  const searchItems = buildQuickSearchItems(tools)
 
   return (
-    <main className="hero-grid">
-      <div className="container-page pt-16 pb-4 sm:pt-24 sm:pb-8">
-        <section className="relative grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-          <div className="min-w-0 lg:col-span-6 lg:pt-16">
-            <h1 className="max-w-xl font-heading text-hero tracking-tight text-balance">
-              Elige las herramientas de tu{" "}
-              <span className="italic">próxima</span> web
+    <main>
+      <section className="atmosphere">
+        <div className="container-page grid items-center gap-x-12 pt-16 pb-16 sm:pt-24 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
+          <div>
+            <h1 className="max-w-4xl font-heading text-hero font-bold">
+              Elige las herramientas de tu próxima web.
             </h1>
-            <p className="mt-6 max-w-lg text-base text-pretty text-muted-foreground sm:text-lg">
-              Si sabes qué quieres construir pero no con qué, aquí tienes{" "}
-              {tools.length} herramientas en {CATEGORIES.length} categorías, con
-              qué hace cada una, cuándo conviene y cuándo no.
+            <p className="mt-7 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">
+              Dinos qué vas a construir y te proponemos un stack completo. Cada
+              una de las {tools.length} herramientas te dice cuándo conviene y
+              cuándo no, con enlaces solo a sus webs oficiales.
             </p>
 
-            <div className="mt-8">
-              <HomeSearch />
+            <div className="mt-10 max-w-2xl">
+              <HomeSearch items={searchItems} />
             </div>
-
-            <div className="mt-4">
+            <div className="mt-5">
               <SearchSuggestions />
             </div>
           </div>
 
-          <div className="min-w-0 lg:col-span-6">
-            <RoutePlanner tools={tools.map(toPlannerTool)} />
+          <div className="max-lg:hidden">
+            <HeroStack tools={tools} counts={counts} />
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-20 sm:mt-28">
-          <h2 className="font-heading text-section tracking-tight">
-            Categorías
-          </h2>
-          <p className="mt-2 max-w-lg text-sm text-pretty text-muted-foreground">
-            Nueve áreas en las que se divide construir una web. Entra en la que
-            te toque ahora.
-          </p>
-          <Spotlight className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((category) => (
+      <section
+        id="armar"
+        aria-labelledby="armar-titulo"
+        className="container-page scroll-mt-24"
+      >
+        <SectionHeading
+          id="armar-titulo"
+          title="¿Qué vas a construir?"
+          description="Elige un tipo de proyecto. Cada pieza del stack combina con las demás y puedes cambiarla por otra de su categoría."
+        />
+        <div className="mt-9">
+          <RoutePlanner tools={tools.map(toPlannerTool)} />
+        </div>
+      </section>
+
+      <section
+        id="categorias"
+        aria-labelledby="categorias-titulo"
+        className="container-page mt-28 scroll-mt-24 sm:mt-36"
+      >
+        <SectionHeading
+          id="categorias-titulo"
+          title="Nueve categorías, una decisión a la vez."
+        />
+        <ul className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:gap-4">
+          {CATEGORIES.map((category, index) => (
+            <li key={category.slug} className={CATEGORY_SPANS[index]}>
               <Link
-                key={category.slug}
-                href={`/c/${category.slug}`}
-                style={toneStyle(category.slug)}
-                className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                href={categoryHref(category.slug)}
+                className="surface surface-link group flex h-full flex-col p-6 sm:min-h-44"
               >
-                <Card
-                  data-spotlight
-                  className="spotlight-glow h-full transition duration-200 group-hover:shadow-md group-hover:ring-tone/35 motion-safe:group-hover:-translate-y-0.5"
-                >
-                  <ToneEdge />
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-tone/10 ring-1 ring-tone/25 transition-colors group-hover:bg-tone/15">
-                        <CategoryIcon
-                          category={category.slug}
-                          className="size-4.5 text-tone"
-                        />
-                      </span>
-                      <CardTitle as="h3" className="flex-1">
-                        {category.name}
-                      </CardTitle>
-                      <ArrowRight
-                        aria-hidden
-                        className="size-4 text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5"
-                      />
-                    </div>
-                    <CardDescription className="mt-2">
-                      {category.description}
-                    </CardDescription>
-
-                    <div className="mt-4 flex items-center gap-3">
-                      <div className="flex -space-x-2">
-                        {(preview.get(category.slug) ?? []).map((tool) => (
-                          <ToolMark
-                            key={tool.slug}
-                            tool={tool}
-                            className="size-8 rounded-lg text-xs ring-2 ring-card"
-                          />
-                        ))}
-                      </div>
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {counts[category.slug] ?? 0} herramientas
-                      </span>
-                    </div>
-                  </CardHeader>
-                </Card>
+                <span className="flex items-start justify-between gap-3">
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {countLabel(counts[category.slug] ?? 0, "herramienta")}
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:text-lime group-hover:opacity-100"
+                  />
+                </span>
+                <span className="mt-auto pt-5 font-heading text-2xl font-bold tracking-tight sm:pt-8">
+                  {category.name}
+                </span>
+                <span className="mt-1.5 text-sm text-pretty text-muted-foreground">
+                  {category.description}
+                </span>
               </Link>
-            ))}
-          </Spotlight>
-        </section>
-      </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {example ? <FitTeaser tool={example} /> : null}
     </main>
+  )
+}
+
+function FitTeaser({ tool }: { tool: Tool }) {
+  return (
+    <section
+      id="fichas"
+      aria-labelledby="fichas-titulo"
+      className="container-page mt-28 scroll-mt-24 sm:mt-36"
+    >
+      <SectionHeading
+        id="fichas-titulo"
+        title="Cada ficha te dice cuándo sí y cuándo no."
+        description={`Así lo explica la ficha de ${tool.name}. Todas siguen el mismo formato.`}
+      >
+        <Link
+          href={toolHref(tool.slug)}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-lime underline-offset-4 hover:underline"
+        >
+          Ver la ficha de {tool.name}
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </SectionHeading>
+      <div className="mt-9 grid gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1fr_minmax(0,0.78fr)] lg:gap-4">
+        <FitCard tool={tool} positive />
+        <FitCard tool={tool} positive={false} />
+        <Link
+          href={compareHref()}
+          className="group flex min-h-56 flex-col justify-between rounded-[var(--radius-3xl)] bg-lime p-7 text-primary-foreground transition-[background-color] hover:bg-[color-mix(in_oklch,var(--lime),white_15%)] md:col-span-2 lg:col-span-1"
+        >
+          <span className="font-heading text-[1.75rem] leading-tight font-bold tracking-tight text-balance">
+            Compara dos herramientas lado a lado
+          </span>
+          <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold">
+            Abrir comparador
+            <ArrowRight
+              aria-hidden
+              className="size-4 transition-transform motion-safe:group-hover:translate-x-1"
+            />
+          </span>
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function FitCard({ tool, positive }: { tool: Tool; positive: boolean }) {
+  return (
+    <Link
+      href={toolHref(tool.slug)}
+      className="surface surface-link flex flex-col p-7"
+    >
+      <span className="font-heading text-2xl font-bold tracking-tight">
+        {positive ? "Úsalo si…" : "Evítalo si…"}
+      </span>
+      <span className="mt-5">
+        <ReasonList
+          items={positive ? tool.useIf : tool.avoidIf}
+          positive={positive}
+        />
+      </span>
+    </Link>
   )
 }

@@ -20,12 +20,13 @@ pide.
 ## Tecnologías
 
 - **Next.js 16** (App Router) con **React 19**, en TypeScript.
-- **Tailwind CSS 4** para los estilos, con un sistema de color propio en OKLCH y
-  un tono distinto por categoría.
+- **Tailwind CSS 4** para los estilos, con un sistema de color propio en OKLCH:
+  fondo violeta oscuro y un único acento lima. Solo hay tema oscuro.
+- **Host Grotesk** para títulos, **Geist** para el texto y **JetBrains Mono** para
+  datos y comandos.
 - **shadcn/ui** sobre **Base UI** para los componentes de interfaz.
 - **lucide-react** para los iconos de la interfaz y **simple-icons** para los
   logos de las herramientas.
-- **next-themes** para el cambio de tema (oscuro por defecto).
 - **next/og** para generar las imágenes de Open Graph de cada página.
 - **ESLint** y **Prettier** (con `prettier-plugin-tailwindcss`).
 
@@ -36,9 +37,9 @@ páginas se generan de forma estática en el build.
 
 ```
 app/         rutas, metadatos, sitemap, robots e imágenes Open Graph
-components/  componentes de la página y primitivas de UI en components/ui
+components/  componentes compartidos (cabeceras, enlaces, copiar…) y primitivas en components/ui
 content/     tools.json, la fuente de datos del catálogo
-lib/         categorías, búsqueda, logos, tonos y tipos
+lib/         categorías, búsqueda, rutas (links.ts), logos y tipos
 ```
 
 ## Empezar

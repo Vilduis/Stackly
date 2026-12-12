@@ -1,35 +1,24 @@
-"use client"
-
-import { Check, Copy } from "lucide-react"
-
-import { useCopy } from "@/hooks/use-copy"
+import { CopyButton } from "@/components/copy-button"
 
 export function CodeSnippet({ code }: { code: string }) {
-  const { copied, copy } = useCopy()
-
   return (
-    <div className="group/code relative flex items-center rounded-lg bg-muted/70 ring-1 ring-border">
-      <pre
-        tabIndex={0}
-        className="min-w-0 flex-1 [scrollbar-width:thin] overflow-x-auto rounded-l-lg [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] py-2 pr-6 pl-3 font-mono text-xs leading-relaxed outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <code>{code}</code>
+    <div className="flex items-center rounded-lg border border-border bg-background/70">
+      <pre className="min-w-0 flex-1 py-2.5 pr-2 pl-3.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground/90">
+        {/* Salta de línea entre palabras; solo parte un token si no cabe entero. */}
+        <code className="flex gap-2">
+          <span aria-hidden className="text-lime select-none">
+            $
+          </span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{code}</span>
+        </code>
       </pre>
-      <button
-        type="button"
-        onClick={() => copy(code)}
-        aria-label={copied ? "Copiado" : "Copiar comando"}
-        className="mr-1 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:size-10"
-      >
-        {copied ? (
-          <Check aria-hidden className="size-3.5 text-positive" />
-        ) : (
-          <Copy aria-hidden className="size-3.5" />
-        )}
-      </button>
-      <span role="status" aria-live="polite" className="sr-only">
-        {copied ? "Comando copiado al portapapeles" : ""}
-      </span>
+      <CopyButton
+        text={code}
+        label="Copiar comando"
+        announce="Comando copiado al portapapeles"
+        iconOnly
+        className="mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-sm:size-10"
+      />
     </div>
   )
 }

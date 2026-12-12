@@ -12,7 +12,7 @@ import {
   siFastapi,
   siFirebase,
   siFlask,
-  siGithubpages,
+  siGithub,
   siGsap,
   siHeroui,
   siLaravel,
@@ -101,6 +101,8 @@ const COLORES: Record<string, { light: string; dark: string } | null> = {
   django: { light: "#092E20", dark: "#26C086" },
   heroku: { light: "#430098", dark: "#7F1AFF" },
   motion: { light: "#E0D500", dark: "#FFF312" },
+  // simple-icons lo trae en negro; este es su turquesa de marca.
+  netlify: { light: "#05BDBA", dark: "#32E6E2" },
 }
 
 type Icono = { path: string; hex: string; viewBox?: string }
@@ -158,7 +160,7 @@ const ICONOS: Record<string, Icono> = {
 
   vercel: siVercel,
   netlify: siNetlify,
-  "github-pages": siGithubpages,
+  "github-pages": siGithub,
   railway: siRailway,
   render: siRender,
   heroku: { ...HEROKU, viewBox: "0 0 256 284.4" },

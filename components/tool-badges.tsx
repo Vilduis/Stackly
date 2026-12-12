@@ -4,14 +4,14 @@ import type { Level, Pricing } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const PRICING_STYLES: Record<Pricing, string> = {
-  gratis: "border-positive/25 bg-positive/10 text-positive",
-  freemium: "border-caution/25 bg-caution/10 text-caution",
-  pago: "border-negative/25 bg-negative/10 text-negative",
+  gratis: "bg-lime/12 text-lime",
+  freemium: "bg-violet/15 text-violet",
+  pago: "bg-rose/15 text-rose",
 }
 
 export function PricingBadge({ pricing }: { pricing: Pricing }) {
   return (
-    <Badge variant="outline" className={PRICING_STYLES[pricing]}>
+    <Badge className={cn("h-6 px-2.5", PRICING_STYLES[pricing])}>
       {PRICING_LABELS[pricing]}
     </Badge>
   )
@@ -21,16 +21,14 @@ export function LevelBadge({ level }: { level: Level }) {
   const steps = LEVEL_STEPS[level]
 
   return (
-    <Badge variant="outline" className="gap-1.5">
+    <Badge variant="outline" className="h-6 gap-1.5 border-input px-2.5">
       <span aria-hidden className="flex gap-0.5">
         {[1, 2, 3].map((step) => (
           <span
             key={step}
             className={cn(
-              "size-1.5 rounded-full",
-              step <= steps
-                ? "bg-primary dark:bg-(--brand-purple)"
-                : "bg-foreground/15"
+              "h-2 w-1 rounded-full",
+              step <= steps ? "bg-lime" : "bg-foreground/20"
             )}
           />
         ))}

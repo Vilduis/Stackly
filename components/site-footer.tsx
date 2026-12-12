@@ -1,101 +1,65 @@
 import Link from "next/link"
-import { Layers } from "lucide-react"
 
-import { Separator } from "@/components/ui/separator"
+import { BrandMark } from "@/components/brand-mark"
 import { CATEGORIES } from "@/lib/categories"
-import { getTools } from "@/lib/tools"
+import { categoryHref, compareHref, searchHref } from "@/lib/links"
 
-export async function SiteFooter() {
-  const tools = await getTools()
+const EXPLORE = [
+  { href: "/", label: "Inicio" },
+  { href: "/#armar", label: "Armar mi stack" },
+  { href: compareHref(), label: "Comparar herramientas" },
+  { href: searchHref(), label: "Buscar con filtros" },
+]
 
-  const year = new Date().getFullYear()
-
-  return (
-    <footer className="brand-edge brand-edge-top mt-16 border-t border-border">
-      <div className="container-page py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-heading text-lg tracking-tight"
-            >
-              <Layers className="size-5" aria-hidden />
-              Stackly
-            </Link>
-            <p className="mt-3 max-w-xs text-sm text-pretty text-muted-foreground">
-              Catálogo de herramientas para crear páginas web. Para cuando sabes
-              qué quieres construir, pero no con qué.
-            </p>
-            <p className="mt-5 text-xs text-muted-foreground tabular-nums">
-              {tools.length} herramientas · {CATEGORIES.length} categorías
-            </p>
-          </div>
-
-          <FooterColumn title="Categorías" className="lg:col-span-4">
-            <ul className="mt-3 grid grid-cols-2 gap-x-6 sm:gap-y-2">
-              {CATEGORIES.map((category) => (
-                <FooterLink key={category.slug} href={`/c/${category.slug}`}>
-                  {category.name}
-                </FooterLink>
-              ))}
-            </ul>
-          </FooterColumn>
-
-          <FooterColumn title="Explorar" className="lg:col-span-3">
-            <ul className="mt-3 sm:space-y-2">
-              <FooterLink href="/">Inicio</FooterLink>
-              <FooterLink href="/comparar">Comparar herramientas</FooterLink>
-              <FooterLink href="/buscar">Buscar herramientas</FooterLink>
-            </ul>
-          </FooterColumn>
-        </div>
-
-        <Separator className="my-10" />
-
-        <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} Stackly. Todos los enlaces llevan a las webs oficiales de
-            cada herramienta.
-          </p>
-          <p>Hecho con Next.js, Tailwind CSS y shadcn/ui.</p>
-        </div>
-      </div>
-    </footer>
-  )
-}
+const footerLink =
+  "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground"
 
 function FooterColumn({
   title,
+  links,
   className,
-  children,
 }: {
   title: string
+  links: { href: string; label: string }[]
   className?: string
-  children: React.ReactNode
 }) {
   return (
-    <div className={className}>
-      <h2 className="text-sm font-medium">{title}</h2>
-      {children}
-    </div>
+    <nav aria-label={title} className={className}>
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <ul className="mt-4 grid gap-2.5">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className={footerLink}>
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 
-function FooterLink({
-  href,
-  children,
-}: {
-  href: string
-  children: React.ReactNode
-}) {
+export function SiteFooter() {
   return (
-    <li>
-      <Link
-        href={href}
-        className="inline-flex items-center rounded-sm text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:min-h-11"
-      >
-        {children}
-      </Link>
-    </li>
+    <footer className="container-page mt-28">
+      <div className="grid gap-10 border-t border-border py-12 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-16">
+        <div className="max-w-sm">
+          <BrandMark glyph={false} className="text-lg" />
+          <p className="mt-3 text-sm text-pretty text-muted-foreground">
+            Los enlaces llevan a las webs oficiales de cada herramienta. Hecho
+            con Next.js, Tailwind CSS y shadcn/ui.
+          </p>
+        </div>
+        <FooterColumn title="Explorar" links={EXPLORE} />
+        <FooterColumn
+          title="Categorías"
+          links={CATEGORIES.map((category) => ({
+            href: categoryHref(category.slug),
+            label: category.name,
+          }))}
+          className="[&_ul]:grid-cols-2 [&_ul]:gap-x-8"
+        />
+      </div>
+    </footer>
   )
 }

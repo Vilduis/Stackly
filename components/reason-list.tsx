@@ -14,14 +14,12 @@ export function ReasonList({
   return (
     <ul className="space-y-3">
       {items.map((item) => (
-        <li key={item} className="flex gap-2.5 text-sm text-muted-foreground">
+        <li key={item} className="flex gap-3 text-sm text-muted-foreground">
           <span
             aria-hidden
             className={cn(
-              "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
-              positive
-                ? "border-positive/25 bg-positive/10 text-positive"
-                : "border-negative/25 bg-negative/10 text-negative"
+              "mt-px flex size-5 shrink-0 items-center justify-center rounded-full",
+              positive ? "bg-lime/12 text-lime" : "bg-rose/15 text-rose"
             )}
           >
             <Icon className="size-3.5" />

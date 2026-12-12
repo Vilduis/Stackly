@@ -2,26 +2,24 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Columns2,
-  ExternalLink,
+  ExternalLink as ExternalIcon,
 } from "lucide-react"
 
-import { CategoryIcon } from "@/components/category-icon"
 import { CodeSnippet } from "@/components/code-snippet"
+import { ExternalLink } from "@/components/external-link"
+import { PageHeader, SectionHeading } from "@/components/page-header"
 import { ReasonList } from "@/components/reason-list"
-import { ToneEdge } from "@/components/tone-edge"
 import { LevelBadge, PricingBadge } from "@/components/tool-badges"
 import { ToolMark } from "@/components/tool-mark"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { getCategory } from "@/lib/categories"
-import { sortByLevel } from "@/lib/routes"
+import { categoryHref, compareHref, toolHref } from "@/lib/links"
 import { buildMetadata } from "@/lib/metadata"
-import { toneStyle } from "@/lib/tones"
+import { sortByLevel } from "@/lib/routes"
 import {
   getTool,
   getTools,
@@ -57,7 +55,7 @@ export async function generateMetadata({
     title: tool.name,
     socialTitle: category ? `${tool.name} — ${category.name}` : tool.name,
     description: tool.tagline,
-    path: `/t/${tool.slug}`,
+    path: toolHref(tool.slug),
     type: "article",
     keywords: tool.tags,
   })
@@ -81,127 +79,99 @@ export default async function ToolPage({ params }: ToolPageProps) {
   )
 
   return (
-    <main style={toneStyle(tool.category)} className="container-page py-16">
-      {category ? (
-        <Link
-          href={`/c/${category.slug}`}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-tone max-sm:-my-2 max-sm:py-2"
+    <main className="atmosphere">
+      <div className="container-page pt-12 sm:pt-16">
+        <PageHeader
+          back={
+            category
+              ? { href: categoryHref(category.slug), label: category.name }
+              : undefined
+          }
+          leading={
+            <ToolMark tool={tool} className="size-16 rounded-2xl text-2xl" />
+          }
+          title={tool.name}
+          description={tool.tagline}
         >
-          <ArrowLeft className="size-4" aria-hidden />
-          {category.name}
-        </Link>
-      ) : null}
-
-      <header className="mt-6 max-w-3xl">
-        <div className="flex items-center gap-4">
-          <ToolMark tool={tool} className="size-14 rounded-xl text-xl" />
-          <h1 className="min-w-0 font-heading text-title tracking-tight">
-            {tool.name}
-          </h1>
-        </div>
-        <p className="mt-5 max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">
-          {tool.tagline}
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {category ? (
-            <Badge
-              variant="outline"
-              className="border-tone/30 text-tone [a]:hover:bg-tone/10"
-              render={
-                <Link href={`/c/${category.slug}`} className="gap-1.5">
-                  <CategoryIcon category={category.slug} />
-                  {category.name}
-                </Link>
-              }
-            />
-          ) : null}
-          <PricingBadge pricing={tool.pricing} />
-          <LevelBadge level={tool.level} />
-        </div>
-      </header>
-
-      <Separator className="my-8" />
-
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <div className="min-w-0 max-lg:order-1 lg:col-start-1 lg:row-start-1">
-          <FitSection tool={tool} />
-        </div>
-
-        <div className="min-w-0 space-y-14 max-lg:order-3 lg:col-start-1 lg:row-start-2">
-          <section>
-            <h2 className="font-heading text-subsection">Qué es</h2>
-            <p className="mt-4 max-w-prose text-base leading-relaxed text-pretty">
-              {tool.description}
-            </p>
-
-            {tool.tags.length > 0 ? (
-              <ul
-                className="mt-6 flex flex-wrap gap-1.5"
-                aria-label="Etiquetas"
+          <div className="mt-6 flex flex-wrap items-center gap-1.5">
+            <PricingBadge pricing={tool.pricing} />
+            <LevelBadge level={tool.level} />
+            {tool.tags.map((tag) => (
+              <Badge
+                key={tag}
+                variant="outline"
+                className="h-6 border-input px-2.5 font-mono font-normal text-muted-foreground"
               >
-                {tool.tags.map((tag) => (
-                  <li key={tag}>
-                    <Badge variant="outline" className="text-muted-foreground">
-                      {tag}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        </PageHeader>
 
-          {pairs.length > 0 ? <PairsSection pairs={pairs} /> : null}
+        <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
+          <div className="min-w-0 max-lg:order-1 lg:col-start-1 lg:row-start-1">
+            <FitSection tool={tool} />
+          </div>
 
-          {alternatives.length > 0 && category ? (
-            <section>
-              <h2 className="font-heading text-subsection">
-                Alternativas en {category.name}
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Ordenadas de principiante a avanzado. Compáralas con {tool.name}{" "}
-                lado a lado.
+          <div className="min-w-0 space-y-20 max-lg:order-3 lg:col-start-1 lg:row-start-2">
+            <section aria-labelledby="que-es">
+              <SectionHeading id="que-es" title="Qué es" />
+              <p className="mt-5 max-w-prose text-lg leading-relaxed text-pretty text-foreground/90">
+                {tool.description}
               </p>
-              <ol className="mt-5 divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10">
-                {alternatives.map((other) => (
-                  <AlternativeRow key={other.slug} tool={other} base={tool} />
-                ))}
-              </ol>
             </section>
-          ) : null}
+
+            {pairs.length > 0 ? <PairsSection pairs={pairs} /> : null}
+
+            {alternatives.length > 0 && category ? (
+              <section aria-labelledby="alternativas">
+                <SectionHeading
+                  id="alternativas"
+                  title={`Alternativas en ${category.name}`}
+                  description={`Ordenadas de principiante a avanzado. Compáralas con ${tool.name} lado a lado.`}
+                />
+                <ol className="surface mt-7 divide-y divide-border overflow-hidden">
+                  {alternatives.map((other) => (
+                    <AlternativeRow key={other.slug} tool={other} base={tool} />
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+          </div>
+
+          <aside className="min-w-0 max-lg:order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <div className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
+              <StartPanel tool={tool} />
+            </div>
+          </aside>
         </div>
 
-        <aside className="min-w-0 max-lg:order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="lg:sticky lg:top-20">
-            <StartPanel tool={tool} />
-          </div>
-        </aside>
+        <ClosingBanner tool={tool} rival={alternatives[0]} />
       </div>
-
-      <ClosingBanner tool={tool} rival={alternatives[0]} />
     </main>
   )
 }
 
 function StartPanel({ tool }: { tool: Tool }) {
   return (
-    <section className="relative overflow-hidden rounded-xl bg-card p-5 ring-1 ring-foreground/10">
-      <ToneEdge />
-      <h2 className="font-heading text-subsection">Cómo empezar</h2>
+    <section aria-labelledby="empezar" className="surface p-6">
+      <h2 id="empezar" className="font-heading text-subsection font-bold">
+        Cómo empezar
+      </h2>
 
-      <ol className="mt-5 space-y-5">
+      <ol className="mt-6 space-y-6">
         {tool.start.map((step, index) => (
-          <li key={step.text} className="flex gap-3">
+          <li key={step.text} className="flex gap-3.5">
             <span
               aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-tone/12 text-xs font-medium text-tone tabular-nums ring-1 ring-tone/25"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-lime/12 font-mono text-xs font-semibold text-lime tabular-nums"
             >
               {index + 1}
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
               <p className="text-sm leading-snug">{step.text}</p>
               {step.code ? (
-                <div className="mt-2">
+                <div className="mt-2.5">
                   <CodeSnippet code={step.code} />
                 </div>
               ) : null}
@@ -210,18 +180,22 @@ function StartPanel({ tool }: { tool: Tool }) {
         ))}
       </ol>
 
-      <Separator className="my-5" />
-
-      <div className="grid gap-2">
-        <ActionLink href={tool.website} className="w-full">
-          <ExternalLink />
+      <div className="mt-7 grid gap-2 border-t border-border pt-6">
+        <ExternalLink
+          href={tool.website}
+          className={cn(buttonVariants(), "w-full")}
+        >
+          <ExternalIcon aria-hidden />
           Ir a la web
-        </ActionLink>
+        </ExternalLink>
         {tool.docs ? (
-          <ActionLink href={tool.docs} variant="outline" className="w-full">
-            <BookOpen />
+          <ExternalLink
+            href={tool.docs}
+            className={cn(buttonVariants({ variant: "outline" }), "w-full")}
+          >
+            <BookOpen aria-hidden />
             Documentación
-          </ActionLink>
+          </ExternalLink>
         ) : null}
       </div>
     </section>
@@ -230,15 +204,11 @@ function StartPanel({ tool }: { tool: Tool }) {
 
 function FitSection({ tool }: { tool: Tool }) {
   return (
-    <section>
-      <h2 className="font-heading text-subsection">¿Es para ti?</h2>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+    <section aria-labelledby="para-ti">
+      <SectionHeading id="para-ti" title="¿Es para ti?" />
+      <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:gap-4">
         <FitList title="Úsalo si…" items={tool.useIf} positive />
-        <FitList
-          title="Mejor evítalo si…"
-          items={tool.avoidIf}
-          positive={false}
-        />
+        <FitList title="Evítalo si…" items={tool.avoidIf} positive={false} />
       </div>
     </section>
   )
@@ -254,9 +224,9 @@ function FitList({
   positive: boolean
 }) {
   return (
-    <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10">
-      <h3 className="text-sm font-medium">{title}</h3>
-      <div className="mt-4">
+    <div className="surface p-6">
+      <h3 className="font-heading text-lg font-bold">{title}</h3>
+      <div className="mt-5">
         <ReasonList items={items} positive={positive} />
       </div>
     </div>
@@ -265,25 +235,25 @@ function FitList({
 
 function PairsSection({ pairs }: { pairs: Tool[] }) {
   return (
-    <section>
-      <h2 className="font-heading text-subsection">Combina bien con</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Herramientas de otras categorías que suelen ir juntas en un mismo
-        proyecto.
-      </p>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+    <section aria-labelledby="combina">
+      <SectionHeading
+        id="combina"
+        title="Combina bien con"
+        description="Herramientas de otras categorías que suelen ir juntas en un mismo proyecto."
+      />
+      <ul className="mt-7 grid gap-3 sm:grid-cols-3">
         {pairs.map((pair) => (
-          <li key={pair.slug} style={toneStyle(pair.category)}>
+          <li key={pair.slug}>
             <Link
-              href={`/t/${pair.slug}`}
-              className="group flex items-center gap-3 rounded-xl bg-card p-3 ring-1 ring-foreground/10 transition outline-none hover:ring-tone/40 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5"
+              href={toolHref(pair.slug)}
+              className="surface surface-link flex items-center gap-3 p-3.5"
             >
-              <ToolMark tool={pair} className="size-9 text-sm" />
+              <ToolMark tool={pair} className="size-10" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">
+                <span className="block truncate font-heading font-bold">
                   {pair.name}
                 </span>
-                <span className="block truncate text-xs text-tone">
+                <span className="block truncate label-mono text-muted-foreground">
                   {getCategory(pair.category)?.name}
                 </span>
               </span>
@@ -299,13 +269,13 @@ function AlternativeRow({ tool, base }: { tool: Tool; base: Tool }) {
   return (
     <li className="flex items-center">
       <Link
-        href={`/t/${tool.slug}`}
-        className="group flex min-w-0 flex-1 items-center gap-4 p-4 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        href={toolHref(tool.slug)}
+        className="group flex min-w-0 flex-1 items-center gap-4 p-4 transition-colors hover:bg-muted/60 focus-visible:-outline-offset-2"
       >
-        <ToolMark tool={tool} className="size-9 text-sm" />
+        <ToolMark tool={tool} className="size-10" />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium">{tool.name}</span>
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="block font-heading font-bold">{tool.name}</span>
+          <span className="block truncate text-sm text-muted-foreground">
             {tool.tagline}
           </span>
         </span>
@@ -315,14 +285,14 @@ function AlternativeRow({ tool, base }: { tool: Tool; base: Tool }) {
         </span>
         <ArrowRight
           aria-hidden
-          className="size-4 shrink-0 text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5"
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-lime motion-safe:group-hover:translate-x-0.5"
         />
       </Link>
       <Link
-        href={`/comparar?a=${base.slug}&b=${tool.slug}`}
+        href={compareHref(base.slug, tool.slug)}
         aria-label={`Comparar ${base.name} con ${tool.name}`}
         title="Comparar"
-        className="mr-2 flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 sm:mr-3 sm:size-8"
+        className="mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-lime sm:mr-3 sm:size-9"
       >
         <Columns2 aria-hidden className="size-4" />
       </Link>
@@ -333,100 +303,65 @@ function AlternativeRow({ tool, base }: { tool: Tool; base: Tool }) {
 function ClosingBanner({ tool, rival }: { tool: Tool; rival?: Tool }) {
   const verb = tool.category === "inspiracion" ? "explorar" : "probar"
 
-  if (rival) {
-    return (
-      <section className="relative mt-20 overflow-hidden rounded-2xl bg-card p-8 ring-1 ring-tone/25 sm:p-12">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-br from-tone/20 via-transparent to-(--brand-violet)/15"
-        />
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-md">
-            <h2 className="font-heading text-section tracking-tight text-balance">
-              ¿Dudas entre {tool.name} y {rival.name}?
-            </h2>
-            <p className="mt-3 text-sm text-pretty text-muted-foreground">
-              Ponlas lado a lado: precio, nivel, cuándo conviene cada una y cómo
-              se empieza.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+  return (
+    <section className="mt-28 flex flex-col gap-8 rounded-[var(--radius-3xl)] bg-lime p-8 text-primary-foreground sm:p-12 md:flex-row md:items-end md:justify-between">
+      <div className="max-w-lg">
+        <h2 className="font-heading text-section font-bold">
+          {rival
+            ? `¿Dudas entre ${tool.name} y ${rival.name}?`
+            : `¿Listo para ${verb} ${tool.name}?`}
+        </h2>
+        <p className="mt-3 text-pretty text-primary-foreground/80">
+          {rival
+            ? "Ponlas lado a lado: precio, nivel, cuándo conviene cada una y cómo se empieza."
+            : tool.docs
+              ? "Empieza por la documentación oficial: en unos minutos tendrás algo funcionando."
+              : "Entra en su web y guarda lo que te inspire para tu próximo proyecto."}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        {rival ? (
+          <>
             <Link
-              href={`/comparar?a=${tool.slug}&b=${rival.slug}`}
-              className={buttonVariants()}
+              href={compareHref(tool.slug, rival.slug)}
+              className={darkButton}
             >
               <Columns2 aria-hidden />
               Comparar con {rival.name}
             </Link>
-            <Link
-              href={`/c/${tool.category}`}
-              className={buttonVariants({ variant: "outline" })}
-            >
+            <Link href={categoryHref(tool.category)} className={darkOutline}>
               Ver la categoría
               <ArrowRight aria-hidden />
             </Link>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  return (
-    <section className="relative mt-20 overflow-hidden rounded-2xl bg-card p-8 ring-1 ring-tone/25 sm:p-12">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-linear-to-br from-tone/20 via-transparent to-(--brand-violet)/15"
-      />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-md">
-          <h2 className="font-heading text-section tracking-tight text-balance">
-            ¿Listo para {verb} {tool.name}?
-          </h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {tool.docs
-              ? "Empieza por la documentación oficial: en unos minutos tendrás algo funcionando."
-              : "Entra en su web y guarda lo que te inspire para tu próximo proyecto."}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {tool.docs ? (
-            <ActionLink href={tool.docs}>
-              <BookOpen />
-              Ver documentación
-            </ActionLink>
-          ) : null}
-          <ActionLink
-            href={tool.website}
-            variant={tool.docs ? "outline" : "default"}
-          >
-            <ExternalLink />
-            Ir a la web
-          </ActionLink>
-        </div>
+          </>
+        ) : (
+          <>
+            {tool.docs ? (
+              <ExternalLink href={tool.docs} className={darkButton}>
+                <BookOpen aria-hidden />
+                Ver documentación
+              </ExternalLink>
+            ) : null}
+            <ExternalLink
+              href={tool.website}
+              className={tool.docs ? darkOutline : darkButton}
+            >
+              <ExternalIcon aria-hidden />
+              Ir a la web
+            </ExternalLink>
+          </>
+        )}
       </div>
     </section>
   )
 }
 
-function ActionLink({
-  href,
-  variant = "default",
-  className,
-  children,
-}: {
-  href: string
-  variant?: "default" | "outline"
-  className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(buttonVariants({ variant }), className)}
-    >
-      {children}
-    </a>
-  )
-}
+const darkButton = cn(
+  buttonVariants({ size: "lg" }),
+  "bg-primary-foreground text-lime hover:bg-[color-mix(in_oklch,var(--primary-foreground),white_10%)] focus-visible:outline-primary-foreground"
+)
+
+const darkOutline = cn(
+  buttonVariants({ variant: "outline", size: "lg" }),
+  "border-primary-foreground/30 bg-transparent text-primary-foreground hover:border-primary-foreground hover:bg-primary-foreground/8 focus-visible:outline-primary-foreground"
+)

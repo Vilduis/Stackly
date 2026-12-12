@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { Comparator } from "@/components/comparator"
-import { Separator } from "@/components/ui/separator"
+import { PageHeader } from "@/components/page-header"
 import { buildMetadata } from "@/lib/metadata"
 import { toCompareOption } from "@/lib/routes"
 import { getTool, getTools } from "@/lib/tools"
@@ -41,20 +41,16 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   }
 
   return (
-    <main className="container-page py-16">
-      <header className="max-w-2xl">
-        <h1 className="font-heading text-title tracking-tight">
-          Comparar herramientas
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Pon dos herramientas lado a lado: precio, nivel, cuándo conviene cada
-          una y cómo se empieza.
-        </p>
-      </header>
-
-      <Separator className="my-8" />
-
-      <Comparator options={tools.map(toCompareOption)} a={a} b={b} />
+    <main className="atmosphere">
+      <div className="container-page pt-12 sm:pt-16">
+        <PageHeader
+          title="Comparar herramientas"
+          description="Pon dos herramientas lado a lado: precio, nivel, cuándo conviene cada una y cómo se empieza."
+        />
+        <div className="mt-10">
+          <Comparator options={tools.map(toCompareOption)} a={a} b={b} />
+        </div>
+      </div>
     </main>
   )
 }

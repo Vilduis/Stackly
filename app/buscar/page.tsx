@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { connection } from "next/server"
-import { ArrowLeft } from "lucide-react"
 
+import { PageHeader } from "@/components/page-header"
 import { SearchExplorer } from "@/components/search-explorer"
 import { buildMetadata } from "@/lib/metadata"
 import { getTools } from "@/lib/tools"
@@ -19,26 +18,16 @@ export default async function SearchPage() {
   const tools = await getTools()
 
   return (
-    <main className="container-page py-16">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Categorías
-      </Link>
-
-      <header className="mt-6 mb-8">
-        <h1 className="font-heading text-title tracking-tight">
-          Buscar herramientas
-        </h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Todas las herramientas del catálogo, filtrables por categoría, nivel y
-          precio.
-        </p>
-      </header>
-
-      <SearchExplorer tools={tools} />
+    <main className="atmosphere">
+      <div className="container-page pt-12 sm:pt-16">
+        <PageHeader
+          title="Buscar herramientas"
+          description={`Las ${tools.length} herramientas del catálogo, filtrables por categoría, nivel y precio. Da igual si escribes con o sin acentos.`}
+        />
+        <div className="mt-10">
+          <SearchExplorer tools={tools} />
+        </div>
+      </div>
     </main>
   )
 }

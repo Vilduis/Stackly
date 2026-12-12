@@ -1,115 +1,68 @@
 import Link from "next/link"
-import { BookOpen, Check, Columns2, ExternalLink } from "lucide-react"
+import { BookOpen, ExternalLink as ExternalIcon } from "lucide-react"
 
-import { ToneEdge } from "@/components/tone-edge"
+import { ExternalLink, quietLink } from "@/components/external-link"
 import { LevelBadge, PricingBadge } from "@/components/tool-badges"
 import { ToolMark } from "@/components/tool-mark"
-import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Chip } from "@/components/ui/chip"
 import { getCategory } from "@/lib/categories"
-import { toneStyle } from "@/lib/tones"
+import { toolHref } from "@/lib/links"
 import type { Tool } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 export function ToolCard({
   tool,
   showCategory = false,
-  titleAs = "h3",
-  comparing = false,
-  onCompare,
+  titleAs: Title = "h3",
 }: {
   tool: Tool
   showCategory?: boolean
   titleAs?: "h2" | "h3"
-  comparing?: boolean
-  onCompare?: () => void
 }) {
   const category = showCategory ? getCategory(tool.category) : null
+  const linkLayer = "relative z-10"
 
   return (
-    <Card
-      data-spotlight
-      style={toneStyle(tool.category)}
-      className="spotlight-glow h-full transition duration-200 hover:shadow-md hover:ring-tone/35 motion-safe:hover:-translate-y-0.5"
-    >
-      <ToneEdge />
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <ToolMark tool={tool} />
-          <CardTitle as={titleAs} className="min-w-0 flex-1">
+    <article className="surface surface-link flex h-full flex-col p-6">
+      <div className="flex items-center gap-3.5">
+        <ToolMark tool={tool} className="size-11" />
+        <div className="min-w-0 flex-1">
+          <Title className="truncate font-heading text-xl font-bold tracking-tight">
             <Link
-              href={`/t/${tool.slug}`}
-              className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+              href={toolHref(tool.slug)}
+              className="outline-none after:absolute after:inset-0 after:rounded-[inherit]"
             >
               {tool.name}
             </Link>
-          </CardTitle>
-        </div>
-        <CardDescription className="mt-3">{tool.tagline}</CardDescription>
-      </CardHeader>
-
-      <CardContent className="flex-1">
-        <div className="flex flex-wrap gap-1.5">
+          </Title>
           {category ? (
-            <Badge variant="outline" className="border-tone/30 text-tone">
+            <p className="mt-0.5 label-mono text-muted-foreground">
               {category.name}
-            </Badge>
+            </p>
           ) : null}
-          <PricingBadge pricing={tool.pricing} />
-          <LevelBadge level={tool.level} />
         </div>
-      </CardContent>
+      </div>
 
-      <CardFooter className="gap-4 text-xs">
-        <ToolLink href={tool.website}>
-          <ExternalLink aria-hidden />
+      <p className="mt-4 flex-1 text-sm text-pretty text-muted-foreground">
+        {tool.tagline}
+      </p>
+
+      <div className="mt-5 flex flex-wrap gap-1.5">
+        <PricingBadge pricing={tool.pricing} />
+        <LevelBadge level={tool.level} />
+      </div>
+
+      <div className="mt-5 flex items-center gap-4 border-t border-border pt-4 text-xs">
+        <ExternalLink href={tool.website} className={cn(quietLink, linkLayer)}>
+          <ExternalIcon aria-hidden />
           Web
-        </ToolLink>
+        </ExternalLink>
         {tool.docs ? (
-          <ToolLink href={tool.docs}>
+          <ExternalLink href={tool.docs} className={cn(quietLink, linkLayer)}>
             <BookOpen aria-hidden />
             Docs
-          </ToolLink>
+          </ExternalLink>
         ) : null}
-        {onCompare ? (
-          <Chip
-            accent="tone"
-            pressed={comparing}
-            onClick={onCompare}
-            aria-label={`Comparar ${tool.name}`}
-            className="relative z-10 ml-auto"
-          >
-            {comparing ? <Check aria-hidden /> : <Columns2 aria-hidden />}
-            Comparar
-          </Chip>
-        ) : null}
-      </CardFooter>
-    </Card>
-  )
-}
-
-function ToolLink({
-  href,
-  children,
-}: {
-  href: string
-  children: React.ReactNode
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="relative z-10 inline-flex items-center gap-1.5 rounded-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:min-h-10 max-sm:px-1 [&>svg]:size-3.5"
-    >
-      {children}
-    </a>
+      </div>
+    </article>
   )
 }
