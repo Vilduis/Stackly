@@ -1,4 +1,4 @@
-import type { Category } from "@/lib/types"
+import type { Category, CategorySlug } from "@/lib/types"
 
 export const CATEGORIES: Category[] = [
   {
@@ -56,3 +56,19 @@ export const CATEGORIES: Category[] = [
 export function getCategory(slug: string): Category | null {
   return CATEGORIES.find((category) => category.slug === slug) ?? null
 }
+
+/** Orden del menú del catálogo: las categorías agrupadas por para qué sirven. */
+export const CATEGORY_GROUPS: { label: string; slugs: CategorySlug[] }[] = [
+  { label: "Construir", slugs: ["frontend", "backend", "bases-de-datos"] },
+  {
+    label: "Diseñar",
+    slugs: [
+      "componentes-ui",
+      "estilos",
+      "animaciones",
+      "iconos",
+      "inspiracion",
+    ],
+  },
+  { label: "Publicar", slugs: ["deploy"] },
+]

@@ -13,10 +13,15 @@ export function ToolCard({
   tool,
   showCategory = false,
   titleAs: Title = "h3",
+  comparing,
+  onCompare,
 }: {
   tool: Tool
   showCategory?: boolean
   titleAs?: "h2" | "h3"
+  /** Si se pasa, la tarjeta muestra la casilla "Comparar". */
+  comparing?: boolean
+  onCompare?: () => void
 }) {
   const category = showCategory ? getCategory(tool.category) : null
   const linkLayer = "relative z-10"
@@ -61,6 +66,23 @@ export function ToolCard({
             <BookOpen aria-hidden />
             Docs
           </ExternalLink>
+        ) : null}
+        {onCompare ? (
+          <label
+            className={cn(
+              linkLayer,
+              "ml-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md text-muted-foreground transition-colors select-none hover:text-foreground has-checked:text-lime has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+            )}
+          >
+            <input
+              type="checkbox"
+              checked={comparing ?? false}
+              onChange={onCompare}
+              aria-label={`Comparar ${tool.name}`}
+              className="size-4 cursor-pointer accent-lime outline-none"
+            />
+            Comparar
+          </label>
         ) : null}
       </div>
     </article>

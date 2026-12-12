@@ -7,7 +7,7 @@ import { ArrowRight, CornerDownLeft, Search } from "lucide-react"
 import { ToolMark } from "@/components/tool-mark"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { searchHref } from "@/lib/links"
+import { catalogHref } from "@/lib/links"
 import { quickSearch, type QuickSearchItem } from "@/lib/quick-search"
 import { cn } from "@/lib/utils"
 
@@ -31,7 +31,7 @@ export function HomeSearch({ items }: { items: QuickSearchItem[] }) {
   const options = term
     ? [
         ...suggestions.map((item) => ({ key: item.id, href: item.href, item })),
-        { key: "todos", href: searchHref(term), item: null },
+        { key: "todos", href: catalogHref(term), item: null },
       ]
     : []
   const expanded = open && options.length > 0
@@ -74,7 +74,7 @@ export function HomeSearch({ items }: { items: QuickSearchItem[] }) {
       role="search"
       onSubmit={(event) => {
         event.preventDefault()
-        go(searchHref(query))
+        go(catalogHref(query))
       }}
       className="flex gap-2.5"
     >

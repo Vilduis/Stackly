@@ -7,23 +7,26 @@ export type Filters = {
   category: CategorySlug | "todas"
   level: Level | "todos"
   pricing: Pricing | "todos"
-  tags: string[]
 }
 
-export const EMPTY_FILTERS: Filters = {
-  query: "",
-  category: "todas",
-  level: "todos",
-  pricing: "todos",
-  tags: [],
+/** Estado completo del catálogo: lo que se comparte en la URL. */
+export type CatalogState = Filters & {
+  page: number
+  compare: string[]
 }
 
-const DIACRITICS = new RegExp(String.raw`[\u0300-\u036f]`, "g")
+export const PAGE_SIZE = 12
+
+/** Se comparan dos herramientas a la vez, como en la página Comparar. */
+export const MAX_COMPARE = 2
+
+const DIACRITICS = new RegExp(String.raw`[̀-ͯ]`, "g")
 
 export function normalize(text: string): string {
   return text.normalize("NFD").replace(DIACRITICS, "").toLowerCase().trim()
 }
 
+/** Filtra por categoría, nivel y precio; el texto busca en nombre, frase, descripción y etiquetas. */
 export function filterTools(tools: Tool[], filters: Filters): Tool[] {
   const terms = normalize(filters.query).split(/\s+/).filter(Boolean)
 
@@ -39,12 +42,6 @@ export function filterTools(tools: Tool[], filters: Filters): Tool[] {
     if (filters.pricing !== "todos" && tool.pricing !== filters.pricing) {
       return false
     }
-    if (
-      filters.tags.length > 0 &&
-      !filters.tags.some((tag) => tool.tags.includes(tag))
-    ) {
-      return false
-    }
 
     if (terms.length === 0) {
       return true
@@ -58,87 +55,75 @@ export function filterTools(tools: Tool[], filters: Filters): Tool[] {
   })
 }
 
-export function collectTags(tools: Tool[], limit?: number): string[] {
-  const counts = new Map<string, number>()
-
-  for (const tool of tools) {
-    for (const tag of tool.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1)
-    }
-  }
-
-  const tags = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([tag]) => tag)
-
-  return limit ? tags.slice(0, limit) : tags
-}
-
+/** Filtros que el visitante puede quitar con "Limpiar" (la categoría se cambia en el menú). */
 export function hasActiveFilters(filters: Filters): boolean {
   return (
     filters.query.trim() !== "" ||
-    filters.category !== "todas" ||
     filters.level !== "todos" ||
-    filters.pricing !== "todos" ||
-    filters.tags.length > 0
+    filters.pricing !== "todos"
   )
 }
-
-type ParamReader = Pick<URLSearchParams, "get">
 
 function pick<T extends string>(value: string | null, allowed: string[]) {
   return value !== null && allowed.includes(value) ? (value as T) : null
 }
 
-export function readFilters(params: ParamReader): Filters {
+export function isCategorySlug(value: string | null): value is CategorySlug {
+  return CATEGORIES.some((category) => category.slug === value)
+}
+
+/** Lee el estado de la URL. La categoría viene de la ruta (/catalogo/[categoria]). */
+export function readCatalogState(
+  get: (key: string) => string | null,
+  category: CategorySlug | null
+): CatalogState {
+  const page = Number.parseInt(get("pagina") ?? "", 10)
+
   return {
-    query: params.get("q") ?? "",
-    category:
-      pick<CategorySlug>(
-        params.get("categoria"),
-        CATEGORIES.map((category) => category.slug)
-      ) ?? "todas",
-    level:
-      pick<Level>(params.get("nivel"), Object.keys(LEVEL_LABELS)) ?? "todos",
+    query: get("q") ?? "",
+    category: category ?? "todas",
+    level: pick<Level>(get("nivel"), Object.keys(LEVEL_LABELS)) ?? "todos",
     pricing:
-      pick<Pricing>(params.get("precio"), Object.keys(PRICING_LABELS)) ??
-      "todos",
-    tags: (params.get("etiquetas") ?? "").split(",").filter(Boolean),
+      pick<Pricing>(get("precio"), Object.keys(PRICING_LABELS)) ?? "todos",
+    page: Number.isInteger(page) && page > 1 ? page : 1,
+    compare: (get("comparar") ?? "")
+      .split(",")
+      .filter(Boolean)
+      .slice(0, MAX_COMPARE),
   }
 }
 
-export function readPage(params: ParamReader): number {
-  const page = Number.parseInt(params.get("pagina") ?? "", 10)
-
-  return Number.isInteger(page) && page > 1 ? page : 1
-}
-
-export function writeFilters(filters: Filters, page: number): string {
+/** Escribe el estado como URL: la categoría en la ruta, el resto en la query. */
+export function catalogUrl(state: Partial<CatalogState>): string {
   const params = new URLSearchParams()
+  const query = state.query?.trim()
 
-  if (filters.query) {
-    params.set("q", filters.query)
+  if (query) {
+    params.set("q", query)
   }
 
-  if (filters.category !== "todas") {
-    params.set("categoria", filters.category)
+  if (state.level && state.level !== "todos") {
+    params.set("nivel", state.level)
   }
 
-  if (filters.level !== "todos") {
-    params.set("nivel", filters.level)
+  if (state.pricing && state.pricing !== "todos") {
+    params.set("precio", state.pricing)
   }
 
-  if (filters.pricing !== "todos") {
-    params.set("precio", filters.pricing)
+  if (state.page && state.page > 1) {
+    params.set("pagina", String(state.page))
   }
 
-  if (filters.tags.length > 0) {
-    params.set("etiquetas", filters.tags.join(","))
+  if (state.compare?.length) {
+    params.set("comparar", state.compare.join(","))
   }
 
-  if (page > 1) {
-    params.set("pagina", String(page))
-  }
+  const path =
+    state.category && state.category !== "todas"
+      ? `/catalogo/${state.category}`
+      : "/catalogo"
+  const search = params.toString()
 
-  return params.toString()
+  // Las comas de "comparar" se leen mejor sin escapar.
+  return search ? `${path}?${search.replaceAll("%2C", ",")}` : path
 }

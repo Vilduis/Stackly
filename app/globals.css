@@ -445,3 +445,91 @@
     translate: -0.75rem -50%;
   }
 }
+
+@layer components {
+  /*
+   * Menú del catálogo en móvil: <dialog> a pantalla completa con un carril
+   * horizontal de dos paradas (abierto / cerrado) para cerrarlo deslizando.
+   */
+  .drawer {
+    --drawer-width: min(20rem, 82dvw, 100dvw - 24px);
+    --drawer-backdrop: 0;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .drawer::backdrop {
+    background: oklch(0.08 0.03 310);
+    opacity: calc(var(--drawer-backdrop) * 0.7);
+  }
+
+  .drawer-scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    overflow-x: scroll;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .drawer-scroller::after {
+    content: "";
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+  }
+
+  .drawer-sheet {
+    height: 100svh;
+    padding: 1rem 0.75rem 2rem;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scrollbar-width: thin;
+    border-right: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 24px 0 48px -24px oklch(0.05 0.03 310 / 80%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer-scroller {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .drawer {
+      timeline-scope: --drawer-fade;
+      animation: drawer-fade linear both;
+      animation-timeline: --drawer-fade;
+    }
+
+    .drawer-scroller {
+      scroll-timeline: --drawer-fade x;
+    }
+  }
+}
+
+@property --drawer-backdrop {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes drawer-fade {
+  0% {
+    --drawer-backdrop: 1;
+  }
+
+  100% {
+    --drawer-backdrop: 0;
+  }
+}

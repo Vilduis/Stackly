@@ -8,16 +8,16 @@ export const size = OG_SIZE
 export const contentType = OG_CONTENT_TYPE
 
 export function generateStaticParams() {
-  return CATEGORIES.map((category) => ({ slug: category.slug }))
+  return CATEGORIES.map((category) => ({ categoria: category.slug }))
 }
 
 export default async function Image({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ categoria: string }>
 }) {
-  const { slug } = await params
-  const category = getCategory(slug)
+  const { categoria } = await params
+  const category = getCategory(categoria)
   const tools = category ? await getToolsByCategory(category.slug) : []
 
   return ogImage({
