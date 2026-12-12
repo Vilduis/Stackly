@@ -22,7 +22,7 @@ export function SiteHeader() {
           <BrandMark className="mr-auto" />
 
           <nav aria-label="Principal">
-            <NavLinks className="flex items-center max-sm:[&>li:not(:nth-child(3))]:hidden" />
+            <NavLinks className="flex items-center max-sm:[&>li:not(:nth-child(2))]:hidden" />
           </nav>
 
           <Link

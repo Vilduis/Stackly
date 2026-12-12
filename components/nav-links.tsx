@@ -19,8 +19,11 @@ export function NavLinks({
   return (
     <ul className={className}>
       {NAV_LINKS.map((link) => {
+        // "Catálogo" sigue activo dentro de /catalogo/[categoria].
         const current =
-          pathname === link.href.split("#")[0] && !link.href.includes("#")
+          link.href === "/"
+            ? pathname === "/"
+            : pathname === link.href || pathname.startsWith(`${link.href}/`)
 
         return (
           <li key={link.href}>
