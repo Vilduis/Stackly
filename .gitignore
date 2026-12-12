@@ -25,3 +25,6 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Guía de marca y diseño (local, no se sube)
+/Producto/

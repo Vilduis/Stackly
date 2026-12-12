@@ -1,46 +1,22 @@
 # Stackly
 
-Catálogo en español de herramientas para crear páginas web. Reúne 51 herramientas
-organizadas en 9 categorías —frontend, backend, bases de datos, deploy,
-componentes UI, estilos, animaciones, iconos e inspiración— con una ficha de cada
-una: qué hace, cuándo conviene, si es gratis, freemium o de pago, y el nivel que
-pide.
+Catálogo en español de 51 herramientas para crear páginas web, en 9 categorías.
+Cada ficha explica qué hace la herramienta, cuándo usarla y cuándo evitarla, su
+precio y el nivel que pide. Pensado para quien empieza en desarrollo web.
 
-## Qué muestra
+## Páginas
 
-- **Inicio**: las 9 categorías con su número de herramientas y un adelanto de las
-  primeras de cada una.
-- **Categoría** (`/c/[slug]`): todas las herramientas de esa categoría, con
-  filtros por nivel, precio y etiquetas.
-- **Herramienta** (`/t/[slug]`): descripción, enlaces a la web y a la
-  documentación, etiquetas y otras opciones de la misma categoría.
-- **Buscar** (`/buscar`): búsqueda sobre todo el catálogo, sin acentos ni
-  mayúsculas, combinable con los mismos filtros.
+- **Inicio** (`/`): propone un stack completo según lo que vas a construir.
+- **Catálogo** (`/catalogo`, `/catalogo/[categoria]`): buscador, categorías,
+  filtros de nivel y precio, y casillas para comparar.
+- **Comparar** (`/comparar?a=&b=`): dos herramientas cara a cara.
+- **Ficha** (`/t/[slug]`): detalle de cada herramienta y cómo empezar.
 
 ## Tecnologías
 
-- **Next.js 16** (App Router) con **React 19**, en TypeScript.
-- **Tailwind CSS 4** para los estilos, con un sistema de color propio en OKLCH:
-  fondo violeta oscuro y un único acento lima. Solo hay tema oscuro.
-- **Host Grotesk** para títulos, **Geist** para el texto y **JetBrains Mono** para
-  datos y comandos.
-- **shadcn/ui** sobre **Base UI** para los componentes de interfaz.
-- **lucide-react** para los iconos de la interfaz y **simple-icons** para los
-  logos de las herramientas.
-- **next/og** para generar las imágenes de Open Graph de cada página.
-- **ESLint** y **Prettier** (con `prettier-plugin-tailwindcss`).
-
-El contenido vive en `content/tools.json`; no hay base de datos ni API. Todas las
-páginas se generan de forma estática en el build.
-
-## Estructura
-
-```
-app/         rutas, metadatos, sitemap, robots e imágenes Open Graph
-components/  componentes compartidos (cabeceras, enlaces, copiar…) y primitivas en components/ui
-content/     tools.json, la fuente de datos del catálogo
-lib/         categorías, búsqueda, rutas (links.ts), logos y tipos
-```
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui sobre
+Base UI, lucide-react y simple-icons. Solo tema oscuro. Los datos viven en
+`content/tools.json`, sin base de datos ni API.
 
 ## Empezar
 
@@ -49,8 +25,7 @@ pnpm install
 pnpm dev
 ```
 
-Scripts disponibles: `dev`, `build`, `start`, `lint`, `format` y `typecheck`.
+Scripts: `dev`, `build`, `start`, `lint`, `format` y `typecheck`.
 
-Para que los enlaces canónicos y las imágenes sociales apunten al dominio real,
-define `NEXT_PUBLIC_SITE_URL`. En Vercel, si no la defines, se deduce del propio
-despliegue.
+Define `NEXT_PUBLIC_SITE_URL` para que los enlaces canónicos y las imágenes
+sociales apunten al dominio real (en Vercel se deduce del despliegue).

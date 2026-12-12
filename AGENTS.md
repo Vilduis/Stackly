@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Marca y diseño
+
+Antes de rediseñar, lee `Producto/PRODUCTO.md` (público, tono, principios) y `Producto/DESIGN.md` (colores, letras, formas y piezas propias). Las imágenes de inspiración están en `Producto/referencias/`. La carpeta es local y no se sube al repositorio.
