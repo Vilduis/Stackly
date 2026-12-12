@@ -141,7 +141,7 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
         <div className="flex flex-wrap items-center gap-3">
           <h3
             id="stack-titulo"
-            className="min-w-0 flex-1 font-heading text-subsection font-bold"
+            className="min-w-0 flex-1 font-heading text-subsection font-bold max-sm:basis-full"
           >
             Tu stack para {preset.name.toLowerCase()}
           </h3>
@@ -155,6 +155,15 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
               Restaurar
             </button>
           ) : null}
+          <CopyButton
+            text={stack.map((tool) => tool.name).join(" + ")}
+            label="Copiar stack"
+            announce="Stack copiado al portapapeles"
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "h-9 px-4 [&_svg]:text-primary-foreground!"
+            )}
+          />
         </div>
 
         {/* Piezas unidas por una línea guía, como las capas del hero. */}
@@ -260,8 +269,8 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
           })}
         </ol>
 
-        {/* Resumen en celdas: precio, nivel y la acción de copiar. */}
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {/* Resumen en celdas: precio y nivel. */}
+        <div className="mt-6 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl border border-border bg-background/40 p-4">
             <p className="text-xs text-muted-foreground">Precio</p>
             <p className="mt-2 font-mono text-sm tabular-nums">
@@ -298,12 +307,6 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
               {LEVEL_LABELS[level]}
             </p>
           </div>
-          <CopyButton
-            text={stack.map((tool) => tool.name).join(" + ")}
-            label="Copiar stack"
-            announce="Stack copiado al portapapeles"
-            className="col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-xl bg-lime p-4 font-heading text-[0.9375rem] font-bold text-primary-foreground transition-[background-color] hover:bg-[color-mix(in_oklch,var(--lime),white_15%)] sm:col-span-1 [&_svg]:text-primary-foreground!"
-          />
         </div>
       </section>
     </div>
