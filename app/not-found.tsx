@@ -4,7 +4,7 @@ import { ArrowLeft, Search } from "lucide-react"
 
 import { StatePage } from "@/components/state-page"
 import { buttonVariants } from "@/components/ui/button"
-import { searchHref } from "@/lib/links"
+import { catalogHref } from "@/lib/links"
 
 export const metadata: Metadata = {
   title: "Página no encontrada",
@@ -15,18 +15,18 @@ export default function NotFound() {
     <StatePage
       code="404"
       title="Esta página no está en el catálogo"
-      description="Puede que el enlace esté mal escrito o que la herramienta haya cambiado de nombre. Búscala por su nombre o vuelve a las categorías."
+      description="Puede que el enlace esté mal escrito o que la herramienta haya cambiado de nombre. Búscala en el catálogo o vuelve al inicio."
     >
-      <Link href={searchHref()} className={buttonVariants({ size: "lg" })}>
+      <Link href={catalogHref()} className={buttonVariants({ size: "lg" })}>
         <Search aria-hidden />
-        Buscar con filtros
+        Buscar en el catálogo
       </Link>
       <Link
-        href="/#categorias"
+        href="/"
         className={buttonVariants({ variant: "outline", size: "lg" })}
       >
         <ArrowLeft aria-hidden />
-        Ver categorías
+        Volver al inicio
       </Link>
     </StatePage>
   )

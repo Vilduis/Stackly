@@ -18,11 +18,11 @@ export default function Error({ reset }: { reset: () => void }) {
         Reintentar
       </Button>
       <Link
-        href="/#categorias"
+        href="/catalogo"
         className={buttonVariants({ variant: "outline", size: "lg" })}
       >
         <ArrowLeft aria-hidden />
-        Ver categorías
+        Ver el catálogo
       </Link>
     </StatePage>
   )
