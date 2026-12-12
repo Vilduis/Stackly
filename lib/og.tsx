@@ -33,33 +33,23 @@ const fonts = Promise.all([
   },
 ])
 
-/** Logotipo: tres capas apiladas, igual que en la cabecera del sitio. */
+/** Logotipo: el icono "layers" de Lucide en lima, igual que en la cabecera del sitio. */
 function StackGlyph() {
-  const bar = (width: number, height: number, color: string) => (
-    <div
-      style={{
-        display: "flex",
-        width,
-        height,
-        borderRadius: 999,
-        background: color,
-      }}
-    />
-  )
-
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 5,
-      }}
+    <svg
+      width="44"
+      height="44"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={LIME}
+      strokeWidth="2.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      {bar(20, 8, "#C9B3F0")}
-      {bar(32, 8, LIME)}
-      {bar(40, 10, LIME)}
-    </div>
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </svg>
   )
 }
 
