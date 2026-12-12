@@ -18,16 +18,19 @@ export function ToolMark({
 
   const scale = logo && logo.ratio > 1.4 ? "w-[76%]" : "size-[62%]"
   const gradientId = logo?.gradient ? `logo-${tool.slug}` : null
+  // Sobre un fondo de marca (Svelte) el logo va en blanco.
   const fill = gradientId
     ? `url(#${gradientId})`
-    : logo?.fondo
+    : logo?.background
       ? "#fff"
-      : (logo?.dark ?? "currentColor")
+      : (logo?.color ?? "currentColor")
 
   return (
     <span
       aria-hidden
-      style={logo?.fondo ? { backgroundColor: logo.fondo } : undefined}
+      style={
+        logo?.background ? { backgroundColor: logo.background } : undefined
+      }
       className={cn(
         "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted font-heading text-base font-bold ring-1 ring-border",
         logo ? "text-foreground/80" : "text-lime",

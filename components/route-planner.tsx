@@ -185,84 +185,16 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
             )
 
             return (
-              <li
+              <StackPiece
                 key={index}
-                style={{ "--step": index } as React.CSSProperties}
-                className="stack-row relative py-2.5"
-              >
-                <div className="flex items-center gap-4">
-                  <ToolMark
-                    tool={tool}
-                    className="size-11 rounded-xl bg-card shadow-[0_0_0_4px_var(--card)]"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="label-mono text-muted-foreground">
-                      {getCategory(tool.category)?.name}
-                    </p>
-                    <Link
-                      href={toolHref(tool.slug)}
-                      className="block truncate rounded-sm font-heading text-lg font-bold tracking-tight decoration-lime underline-offset-4 hover:underline sm:text-xl"
-                    >
-                      {tool.name}
-                    </Link>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
-                      <span className="sm:hidden">
-                        <PricingBadge pricing={tool.pricing} />
-                      </span>
-                      {partner ? (
-                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Link2 aria-hidden className="size-3.5 text-lime" />
-                          combina con {partner.name}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                  <span className="max-sm:hidden">
-                    <PricingBadge pricing={tool.pricing} />
-                  </span>
-                  <button
-                    type="button"
-                    aria-expanded={open === index}
-                    aria-controls={`cambiar-${index}`}
-                    aria-label={`Cambiar ${tool.name}`}
-                    title="Cambiar por otra"
-                    onClick={() => setOpen(open === index ? null : index)}
-                    disabled={alternatives.length < 2}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 aria-expanded:bg-muted aria-expanded:text-lime max-sm:size-10"
-                  >
-                    <ArrowLeftRight aria-hidden className="size-4" />
-                  </button>
-                </div>
-
-                {open === index ? (
-                  <div
-                    id={`cambiar-${index}`}
-                    role="group"
-                    aria-label={`Alternativas a ${tool.name}`}
-                    className="mt-3 flex flex-wrap gap-1.5 pl-15"
-                  >
-                    {alternatives.map((other) => {
-                      const current = other.slug === tool.slug
-
-                      return (
-                        <Chip
-                          key={other.slug}
-                          pressed={current}
-                          onClick={() => swap(index, other.slug)}
-                          className="pl-1"
-                        >
-                          <ToolMark
-                            tool={other}
-                            className="size-6 rounded-full text-[0.625rem]"
-                          />
-                          {other.name}
-                          {current ? <Check aria-hidden /> : null}
-                        </Chip>
-                      )
-                    })}
-                  </div>
-                ) : null}
-              </li>
+                index={index}
+                tool={tool}
+                partner={partner}
+                alternatives={alternatives}
+                open={open === index}
+                onToggle={() => setOpen(open === index ? null : index)}
+                onSwap={(slug) => swap(index, slug)}
+              />
             )
           })}
         </ol>
@@ -307,5 +239,107 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
         </div>
       </section>
     </div>
+  )
+}
+
+/** Una pieza del stack: logo, categoría, nombre, precio y el botón para cambiarla. */
+function StackPiece({
+  index,
+  tool,
+  partner,
+  alternatives,
+  open,
+  onToggle,
+  onSwap,
+}: {
+  index: number
+  tool: PlannerTool
+  partner?: PlannerTool
+  alternatives: PlannerTool[]
+  open: boolean
+  onToggle: () => void
+  onSwap: (slug: string) => void
+}) {
+  const panelId = `cambiar-${index}`
+
+  return (
+    <li
+      style={{ "--step": index } as React.CSSProperties}
+      className="stack-row relative py-2.5"
+    >
+      <div className="flex items-center gap-4">
+        <ToolMark
+          tool={tool}
+          className="size-11 rounded-xl bg-card shadow-[0_0_0_4px_var(--card)]"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="label-mono text-muted-foreground">
+            {getCategory(tool.category)?.name}
+          </p>
+          <Link
+            href={toolHref(tool.slug)}
+            className="block truncate rounded-sm font-heading text-lg font-bold tracking-tight decoration-lime underline-offset-4 hover:underline sm:text-xl"
+          >
+            {tool.name}
+          </Link>
+          {/* En móvil el precio baja aquí para no apretar el nombre. */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
+            <span className="sm:hidden">
+              <PricingBadge pricing={tool.pricing} />
+            </span>
+            {partner ? (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Link2 aria-hidden className="size-3.5 text-lime" />
+                combina con {partner.name}
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <span className="max-sm:hidden">
+          <PricingBadge pricing={tool.pricing} />
+        </span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={`Cambiar ${tool.name}`}
+          title="Cambiar por otra"
+          onClick={onToggle}
+          disabled={alternatives.length < 2}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 aria-expanded:bg-muted aria-expanded:text-lime max-sm:size-10"
+        >
+          <ArrowLeftRight aria-hidden className="size-4" />
+        </button>
+      </div>
+
+      {open ? (
+        <div
+          id={panelId}
+          role="group"
+          aria-label={`Alternativas a ${tool.name}`}
+          className="mt-3 flex flex-wrap gap-1.5 pl-15"
+        >
+          {alternatives.map((other) => {
+            const current = other.slug === tool.slug
+
+            return (
+              <Chip
+                key={other.slug}
+                pressed={current}
+                onClick={() => onSwap(other.slug)}
+                className="pl-1"
+              >
+                <ToolMark
+                  tool={other}
+                  className="size-6 rounded-full text-[0.625rem]"
+                />
+                {other.name}
+                {current ? <Check aria-hidden /> : null}
+              </Chip>
+            )
+          })}
+        </div>
+      ) : null}
+    </li>
   )
 }

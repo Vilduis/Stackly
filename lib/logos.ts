@@ -41,7 +41,7 @@ import {
   siVuedotjs,
 } from "simple-icons"
 
-type Gradiente = {
+type Gradient = {
   x1: number
   y1: number
   x2: number
@@ -52,16 +52,19 @@ type Gradiente = {
 type Logo = {
   path: string
   viewBox: string
-  light: string | null
-  dark: string | null
-  gradient?: Gradiente
-  fondo?: string
+  /** Ancho / alto del dibujo, para escalar los logos apaisados. */
   ratio: number
+  /** null: el logo toma el color del texto (logos monocromos en negro). */
+  color: string | null
+  gradient?: Gradient
+  background?: string
 }
+
+type Icon = { path: string; hex: string; viewBox?: string }
 
 const BOX_24 = "0 0 24 24"
 
-const GRADIENTES: Record<string, Gradiente> = {
+const GRADIENTS: Record<string, Gradient> = {
   angular: {
     x1: 0.22,
     y1: 0.906,
@@ -78,11 +81,12 @@ const GRADIENTES: Record<string, Gradiente> = {
   },
 }
 
-const FONDOS: Record<string, string> = {
+const BACKGROUNDS: Record<string, string> = {
   svelte: "#FF3E00",
 }
 
-const COLORES: Record<string, { light: string; dark: string } | null> = {
+/** Colores que no sirven sobre fondo oscuro tal como vienen de simple-icons. */
+const COLOR_OVERRIDES: Record<string, string | null> = {
   nextjs: null,
   angular: null,
   astro: null,
@@ -98,31 +102,23 @@ const COLORES: Record<string, { light: string; dark: string } | null> = {
   "simple-icons": null,
   awwwards: null,
 
-  django: { light: "#092E20", dark: "#26C086" },
-  heroku: { light: "#430098", dark: "#7F1AFF" },
-  motion: { light: "#E0D500", dark: "#FFF312" },
-  // simple-icons lo trae en negro; este es su turquesa de marca.
-  netlify: { light: "#05BDBA", dark: "#32E6E2" },
+  django: "#26C086",
+  heroku: "#7F1AFF",
+  motion: "#FFF312",
+  netlify: "#32E6E2",
 }
 
-type Icono = { path: string; hex: string; viewBox?: string }
-
-function marca(slug: string, icono: Icono): Logo {
-  const viewBox = icono.viewBox ?? BOX_24
-  const oficial = `#${icono.hex}`
-  const color =
-    slug in COLORES ? COLORES[slug] : { light: oficial, dark: oficial }
-
-  const [, , ancho, alto] = viewBox.split(" ").map(Number)
+function toLogo(slug: string, icon: Icon): Logo {
+  const viewBox = icon.viewBox ?? BOX_24
+  const [, , width, height] = viewBox.split(" ").map(Number)
 
   return {
-    path: icono.path,
+    path: icon.path,
     viewBox,
-    light: color?.light ?? null,
-    dark: color?.dark ?? null,
-    ratio: ancho / alto,
-    gradient: GRADIENTES[slug],
-    fondo: FONDOS[slug],
+    ratio: width / height,
+    color: slug in COLOR_OVERRIDES ? COLOR_OVERRIDES[slug] : `#${icon.hex}`,
+    gradient: GRADIENTS[slug],
+    background: BACKGROUNDS[slug],
   }
 }
 
@@ -136,7 +132,7 @@ const MOTION = {
   hex: "FFF312",
 }
 
-const ICONOS: Record<string, Icono> = {
+const ICONS: Record<string, Icon> = {
   react: siReact,
   nextjs: siNextdotjs,
   vue: siVuedotjs,
@@ -190,7 +186,7 @@ const ICONOS: Record<string, Icono> = {
 }
 
 const LOGOS: Record<string, Logo> = Object.fromEntries(
-  Object.entries(ICONOS).map(([slug, icono]) => [slug, marca(slug, icono)])
+  Object.entries(ICONS).map(([slug, icon]) => [slug, toLogo(slug, icon)])
 )
 
 export function getLogo(slug: string): Logo | null {

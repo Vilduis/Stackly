@@ -5,20 +5,12 @@ import { Search, X } from "lucide-react"
 
 import { CatalogDrawer } from "@/components/catalog-drawer"
 import { CatalogNav } from "@/components/catalog-nav"
+import { CatalogPagination } from "@/components/catalog-pagination"
 import { CompareBar } from "@/components/compare-bar"
 import { FilterSelect } from "@/components/filter-select"
 import { ToolCard } from "@/components/tool-card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination"
 import { getCategory } from "@/lib/categories"
 import { countLabel } from "@/lib/format"
 import { LEVEL_LABELS, PRICING_LABELS } from "@/lib/labels"
@@ -45,9 +37,6 @@ const PRICING_ITEMS: Record<Filters["pricing"], string> = {
   todos: "Todos los precios",
   ...PRICING_LABELS,
 }
-
-/** Páginas a cada lado de la actual antes de resumir con "…". */
-const PAGE_WINDOW = 1
 
 /** Lee el estado desde la barra de direcciones (al volver atrás o adelante). */
 function readLocation(): CatalogState {
@@ -304,41 +293,11 @@ export function Catalog({
           </div>
         )}
 
-        {pageCount > 1 ? (
-          <Pagination className="mt-10">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  disabled={page === 1}
-                  onClick={() => goToPage(page - 1)}
-                />
-              </PaginationItem>
-              {pageItems(page, pageCount).map((item, index) =>
-                item === null ? (
-                  <PaginationItem key={`hueco-${index}`}>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                ) : (
-                  <PaginationItem key={item}>
-                    <PaginationLink
-                      isActive={item === page}
-                      aria-label={`Ir a la página ${item}`}
-                      onClick={() => goToPage(item)}
-                    >
-                      {item}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
-              <PaginationItem>
-                <PaginationNext
-                  disabled={page === pageCount}
-                  onClick={() => goToPage(page + 1)}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        ) : null}
+        <CatalogPagination
+          page={page}
+          pageCount={pageCount}
+          onChange={goToPage}
+        />
 
         <CompareBar
           selected={selected}
@@ -379,27 +338,4 @@ function SearchField({
       />
     </div>
   )
-}
-
-function pageItems(current: number, total: number): (number | null)[] {
-  const items: (number | null)[] = []
-  let previous = 0
-
-  for (let page = 1; page <= total; page++) {
-    const isEdge = page === 1 || page === total
-    const isNear = Math.abs(page - current) <= PAGE_WINDOW
-
-    if (!isEdge && !isNear) {
-      continue
-    }
-
-    if (previous && page - previous > 1) {
-      items.push(null)
-    }
-
-    items.push(page)
-    previous = page
-  }
-
-  return items
 }
