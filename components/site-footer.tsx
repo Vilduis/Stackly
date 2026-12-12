@@ -7,7 +7,7 @@ export function SiteFooter() {
   return (
     <footer className="container-page mt-28">
       <div className="flex flex-col gap-5 border-t border-border py-8 md:flex-row md:items-center md:gap-8">
-        <BrandMark glyph={false} className="text-lg" />
+        <BrandMark className="text-lg" />
         <p className="text-sm text-pretty text-muted-foreground md:mr-auto">
           © {new Date().getFullYear()} Stackly · Los enlaces llevan solo a las
           webs oficiales de cada herramienta.

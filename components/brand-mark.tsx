@@ -3,13 +3,7 @@ import { Layers } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-export function BrandMark({
-  glyph = true,
-  className,
-}: {
-  glyph?: boolean
-  className?: string
-}) {
+export function BrandMark({ className }: { className?: string }) {
   return (
     <Link
       href="/"
@@ -19,9 +13,7 @@ export function BrandMark({
         className
       )}
     >
-      {glyph ? (
-        <Layers aria-hidden strokeWidth={2.25} className="size-5.5 text-lime" />
-      ) : null}
+      <Layers aria-hidden strokeWidth={2.25} className="size-5.5 text-lime" />
       stackly
     </Link>
   )
