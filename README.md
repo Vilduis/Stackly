@@ -16,7 +16,7 @@ precio y el nivel que pide. Pensado para quien empieza en desarrollo web.
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui sobre
 Base UI, lucide-react y simple-icons. Solo tema oscuro. Los datos viven en
-`content/tools.json`, sin base de datos ni API.
+`data/tools.json`, sin base de datos ni API.
 
 ## Empezar
 

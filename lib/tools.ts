@@ -1,4 +1,4 @@
-import toolsData from "@/content/tools.json"
+import toolsData from "@/data/tools.json"
 import type { CategorySlug, Tool } from "@/lib/types"
 
 const tools = toolsData as Tool[]

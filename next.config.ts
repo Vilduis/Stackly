@@ -1,6 +1,11 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  // Sin AGENTS.md: que `next dev` no lo vuelva a generar.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   // Rutas antiguas: /buscar y /c/* se unificaron en /catalogo. La query (?q=…) se conserva.
   async redirects() {
     return [
