@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useMemo, useState } from "react"
-import { ArrowLeftRight, Check, RotateCcw } from "lucide-react"
+import { ArrowLeftRight, Check, Link2, RotateCcw } from "lucide-react"
 
 import { CopyButton } from "@/components/copy-button"
 import { PricingBadge } from "@/components/tool-badges"
@@ -25,6 +25,12 @@ import {
 } from "@/lib/routes"
 import type { Level } from "@/lib/types"
 import { cn } from "@/lib/utils"
+
+const PRICING_TEXT: Record<(typeof PRICINGS)[number], string> = {
+  gratis: "text-lime",
+  freemium: "text-violet",
+  pago: "text-rose",
+}
 
 function topLevel(stack: PlannerTool[]): Level {
   return stack.reduce<Level>(
@@ -72,55 +78,90 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
     setOpen(null)
   }
 
+  const pricingCounts = PRICINGS.map((pricing) => ({
+    pricing,
+    count: stack.filter((tool) => tool.pricing === pricing).length,
+  })).filter((item) => item.count > 0)
+  const level = topLevel(stack)
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-5">
-      <fieldset className="grid content-start gap-2.5">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-6">
+      {/* Proyectos en acordeón: el elegido se despliega con su descripción. */}
+      <fieldset className="grid content-start gap-2">
         <legend className="sr-only">Tipo de proyecto</legend>
-        {ROUTE_PRESETS.map((item) => (
-          <label
-            key={item.id}
-            className="group flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-5 transition-colors hover:border-input hover:bg-muted has-checked:border-lime has-checked:bg-lime has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-lime"
-          >
-            <input
-              type="radio"
-              name="proyecto"
-              value={item.id}
-              checked={item.id === presetId}
-              onChange={() => choose(item.id)}
-              className="sr-only"
-            />
-            <span className="flex-1 font-heading text-[0.9375rem] font-semibold">
-              {item.name}
-            </span>
-            <span className="font-mono text-[0.6875rem] text-muted-foreground group-has-checked:text-primary-foreground/75">
-              {LEVEL_LABELS[topLevel(resolve(item.stations))]}
-            </span>
-          </label>
-        ))}
+        {ROUTE_PRESETS.map((item) => {
+          const checked = item.id === presetId
+          const pieces = resolve(item.stations)
+
+          return (
+            <label
+              key={item.id}
+              className="group grid cursor-pointer rounded-xl border border-border bg-card/40 px-5 py-3.5 transition-colors hover:border-input hover:bg-card has-checked:border-input has-checked:bg-card has-checked:py-5 has-checked:shadow-[0_1px_0_0_oklch(1_0_0/4%)_inset,0_24px_48px_-24px_oklch(0.05_0.03_310/70%)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-lime"
+            >
+              <input
+                type="radio"
+                name="proyecto"
+                value={item.id}
+                checked={checked}
+                onChange={() => choose(item.id)}
+                aria-describedby={checked ? `${item.id}-resumen` : undefined}
+                className="sr-only"
+              />
+              <span className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="size-2 shrink-0 rounded-full bg-foreground/25 transition-colors group-has-checked:bg-lime"
+                />
+                <span className="flex-1 font-heading text-[0.9375rem] font-semibold">
+                  {item.name}
+                </span>
+                {checked ? null : (
+                  <span className="font-mono text-[0.6875rem] text-muted-foreground">
+                    {LEVEL_LABELS[topLevel(pieces)]}
+                  </span>
+                )}
+              </span>
+              {checked ? (
+                <span id={`${item.id}-resumen`} className="mt-2.5 pl-5">
+                  <span className="block text-sm text-pretty text-foreground/85">
+                    {item.summary}
+                  </span>
+                  <span className="mt-3 block font-mono text-xs text-muted-foreground tabular-nums">
+                    {pieces.length} piezas · nivel{" "}
+                    {LEVEL_LABELS[topLevel(pieces)].toLowerCase()}
+                  </span>
+                </span>
+              ) : null}
+            </label>
+          )
+        })}
       </fieldset>
 
-      <section
-        aria-label={`Stack recomendado: ${preset.name}`}
-        className="surface p-5 sm:p-7"
-      >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">
-              Stack recomendado · {preset.name}
-            </p>
-            <p className="mt-1.5 text-sm text-pretty text-foreground/85">
-              {preset.summary}
-            </p>
-          </div>
-          <CopyButton
-            text={stack.map((tool) => tool.name).join(" + ")}
-            label="Copiar stack"
-            announce="Stack copiado al portapapeles"
-            className={cn(buttonVariants({ size: "sm" }), "h-9 px-4")}
-          />
+      <section aria-labelledby="stack-titulo" className="surface p-5 sm:p-7">
+        <div className="flex flex-wrap items-center gap-3">
+          <h3
+            id="stack-titulo"
+            className="min-w-0 flex-1 font-heading text-subsection font-bold"
+          >
+            Tu stack para {preset.name.toLowerCase()}
+          </h3>
+          {edited ? (
+            <button
+              type="button"
+              onClick={() => choose(preset.id)}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              <RotateCcw aria-hidden />
+              Restaurar
+            </button>
+          ) : null}
         </div>
 
-        <ol key={presetId} className="mt-5 border-t border-border">
+        {/* Piezas unidas por una línea guía, como las capas del hero. */}
+        <ol
+          key={presetId}
+          className="relative mt-6 grid gap-1 before:absolute before:top-6 before:bottom-6 before:left-[1.375rem] before:w-px before:bg-gradient-to-b before:from-input before:via-input before:to-transparent"
+        >
           {stack.map((tool, index) => {
             const partner = stack
               .slice(0, index)
@@ -140,26 +181,38 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
               <li
                 key={index}
                 style={{ "--step": index } as React.CSSProperties}
-                className="stack-row border-b border-border py-3.5"
+                className="stack-row relative py-2.5"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
+                  <ToolMark
+                    tool={tool}
+                    className="size-11 rounded-xl bg-card shadow-[0_0_0_4px_var(--card)]"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="label-mono text-muted-foreground">
                       {getCategory(tool.category)?.name}
-                      {partner ? (
-                        <span className="ml-2 font-sans text-xs tracking-normal text-muted-foreground/80 normal-case max-sm:hidden">
-                          · combina con {partner.name}
-                        </span>
-                      ) : null}
                     </p>
                     <Link
                       href={toolHref(tool.slug)}
-                      className="mt-1 block truncate rounded-sm font-heading text-xl font-bold tracking-tight decoration-lime underline-offset-4 hover:underline"
+                      className="block truncate rounded-sm font-heading text-lg font-bold tracking-tight decoration-lime underline-offset-4 hover:underline sm:text-xl"
                     >
                       {tool.name}
                     </Link>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
+                      <span className="sm:hidden">
+                        <PricingBadge pricing={tool.pricing} />
+                      </span>
+                      {partner ? (
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Link2 aria-hidden className="size-3.5 text-lime" />
+                          combina con {partner.name}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
-                  <PricingBadge pricing={tool.pricing} />
+                  <span className="max-sm:hidden">
+                    <PricingBadge pricing={tool.pricing} />
+                  </span>
                   <button
                     type="button"
                     aria-expanded={open === index}
@@ -179,7 +232,7 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
                     id={`cambiar-${index}`}
                     role="group"
                     aria-label={`Alternativas a ${tool.name}`}
-                    className="mt-3 flex flex-wrap gap-1.5"
+                    className="mt-3 flex flex-wrap gap-1.5 pl-15"
                   >
                     {alternatives.map((other) => {
                       const current = other.slug === tool.slug
@@ -207,30 +260,50 @@ export function RoutePlanner({ tools }: { tools: PlannerTool[] }) {
           })}
         </ol>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="flex-1 font-mono text-xs text-lime tabular-nums">
-            {PRICINGS.map((pricing) => ({
-              pricing,
-              count: stack.filter((tool) => tool.pricing === pricing).length,
-            }))
-              .filter((item) => item.count > 0)
-              .map(
-                ({ pricing, count }) =>
-                  `${count} ${PRICING_LABELS[pricing].toLowerCase()}`
-              )
-              .join(" · ")}{" "}
-            · nivel {LEVEL_LABELS[topLevel(stack)].toLowerCase()}
-          </p>
-          {edited ? (
-            <button
-              type="button"
-              onClick={() => choose(preset.id)}
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
-              <RotateCcw aria-hidden />
-              Restaurar
-            </button>
-          ) : null}
+        {/* Resumen en celdas: precio, nivel y la acción de copiar. */}
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="rounded-xl border border-border bg-background/40 p-4">
+            <p className="text-xs text-muted-foreground">Precio</p>
+            <p className="mt-2 font-mono text-sm tabular-nums">
+              {pricingCounts.map(({ pricing, count }, position) => (
+                <span key={pricing}>
+                  {position > 0 ? (
+                    <span className="text-muted-foreground"> · </span>
+                  ) : null}
+                  <span
+                    className={cn("whitespace-nowrap", PRICING_TEXT[pricing])}
+                  >
+                    {count} {PRICING_LABELS[pricing].toLowerCase()}
+                  </span>
+                </span>
+              ))}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-background/40 p-4">
+            <p className="text-xs text-muted-foreground">Nivel</p>
+            <p className="mt-2 flex items-center gap-2 font-mono text-sm">
+              <span aria-hidden className="flex gap-0.5">
+                {[1, 2, 3].map((step) => (
+                  <span
+                    key={step}
+                    className={cn(
+                      "h-3 w-1.5 rounded-full",
+                      step <= LEVEL_STEPS[level]
+                        ? "bg-lime"
+                        : "bg-foreground/20"
+                    )}
+                  />
+                ))}
+              </span>
+              {LEVEL_LABELS[level]}
+            </p>
+          </div>
+          <CopyButton
+            text={stack.map((tool) => tool.name).join(" + ")}
+            label="Copiar stack"
+            announce="Stack copiado al portapapeles"
+            className="col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-xl bg-lime p-4 font-heading text-[0.9375rem] font-bold text-primary-foreground transition-[background-color] hover:bg-[color-mix(in_oklch,var(--lime),white_15%)] sm:col-span-1 [&_svg]:text-primary-foreground!"
+          />
         </div>
       </section>
     </div>
