@@ -14,7 +14,7 @@ export function BrandMark({ className }: { className?: string }) {
       )}
     >
       <Layers aria-hidden strokeWidth={2.25} className="size-5.5 text-lime" />
-      stackly
+      Stackly
     </Link>
   )
 }

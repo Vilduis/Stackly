@@ -85,7 +85,7 @@ export async function ogImage({
         <div
           style={{ display: "flex", fontFamily: "Host Grotesk", fontSize: 40 }}
         >
-          stackly
+          Stackly
         </div>
         <div
           style={{ display: "flex", marginLeft: 20, fontSize: 26, color: LIME }}
