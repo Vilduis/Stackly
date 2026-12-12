@@ -28,3 +28,6 @@ next-env.d.ts
 
 # Guía de marca y diseño (local, no se sube)
 /Producto/
+
+# Caché del hook de impeccable (se regenera solo)
+/.impeccable/
