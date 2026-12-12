@@ -1,17 +1,15 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Columns2 } from "lucide-react"
 
 import { HeroStack } from "@/components/hero-stack"
-import { HomeSearch } from "@/components/home-search"
 import { SectionHeading } from "@/components/page-header"
 import { ReasonList } from "@/components/reason-list"
 import { RoutePlanner } from "@/components/route-planner"
-import { SearchSuggestions } from "@/components/search-suggestions"
+import { buttonVariants } from "@/components/ui/button"
 import { CATEGORIES } from "@/lib/categories"
 import { countLabel } from "@/lib/format"
 import { categoryHref, compareHref, toolHref } from "@/lib/links"
-import { buildQuickSearchItems } from "@/lib/quick-search"
 import { toPlannerTool } from "@/lib/routes"
 import { countToolsByCategory, getTool, getTools } from "@/lib/tools"
 import type { Tool } from "@/lib/types"
@@ -42,8 +40,6 @@ export default async function HomePage() {
     getTool(EXAMPLE_TOOL),
   ])
 
-  const searchItems = buildQuickSearchItems(tools)
-
   return (
     <main>
       <section className="atmosphere">
@@ -58,11 +54,31 @@ export default async function HomePage() {
               cuándo no, con enlaces solo a sus webs oficiales.
             </p>
 
-            <div className="mt-10 max-w-2xl">
-              <HomeSearch items={searchItems} />
-            </div>
-            <div className="mt-5">
-              <SearchSuggestions />
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link
+                href="/catalogo"
+                className={buttonVariants({
+                  size: "lg",
+                  className: "group h-13 rounded-full px-7 text-base",
+                })}
+              >
+                Explorar el catálogo
+                <ArrowRight
+                  aria-hidden
+                  className="transition-transform motion-safe:group-hover:translate-x-0.5"
+                />
+              </Link>
+              <Link
+                href={compareHref()}
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "h-13 rounded-full px-7 text-base",
+                })}
+              >
+                <Columns2 aria-hidden />
+                Comparar herramientas
+              </Link>
             </div>
           </div>
 
